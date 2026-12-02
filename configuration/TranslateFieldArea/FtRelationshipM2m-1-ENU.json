@@ -1,7 +1,7 @@
 {
  "tsl_object": {
   "object": "ObjectFieldArea",
-  "label": "Fields area",
+  "label": "Field area",
   "userkeylabel": "FtRelationshipM2m-1",
   "icon": "img/system/field_area",
   "item": {"ofa_name": "FtRelationshipM2m-1"}

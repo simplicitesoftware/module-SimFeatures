@@ -2275,6 +2275,31 @@ paths:
         type: string
         required: false
       - in: query
+        name: tsh_parent_id__ftTsuTskId
+        description: Search filter for Parent Task
+        type: string
+        required: false
+      - in: query
+        name: tsh_parent_id__ftTsuTskId__ftTskCode
+        description: Search filter for Parent Task Code
+        type: string
+        required: false
+      - in: query
+        name: tsh_parent_id__ftTsuUsrId
+        description: Search filter for Parent User
+        type: string
+        required: false
+      - in: query
+        name: tsh_parent_id__ftTsuUsrId__usr_login
+        description: Search filter for Login
+        type: string
+        required: false
+      - in: query
+        name: tsh_parent_id__ftTsuStartDate
+        description: Search filter for Parent Start date
+        type: string
+        required: false
+      - in: query
         name: tsh_year
         description: Search filter for Year
         type: string
@@ -2667,7 +2692,7 @@ paths:
         required: false
       - in: query
         name: usr_active
-        description: Search filter for Status
+        description: Search filter for Active
         type: string
         required: false
         enum:
@@ -7606,6 +7631,10 @@ definitions:
         - DRAFT
         - VALID
         - LOCKED
+      tsh_parent_id__ftTsuUsrId__usr_login:
+        description: Login
+        type: string
+        maxLength: 100
       tsh_year:
         description: Year
         type: string
@@ -7614,6 +7643,10 @@ definitions:
         description: Input1
         type: string
         maxLength: 255
+      tsh_parent_id__ftTsuTskId:
+        description: Parent Task
+        type: string
+        maxLength: 11
       tsh_parent_id:
         description: Assign reference
         type: string
@@ -7622,10 +7655,23 @@ definitions:
         description: Month
         type: string
         maxLength: 2
+      tsh_parent_id__ftTsuUsrId:
+        description: Parent User
+        type: string
+        maxLength: 11
       row_id:
         description: Unique technical row ID
         type: string
         maxLength: 11
+      tsh_parent_id__ftTsuTskId__ftTskCode:
+        description: Parent Task Code
+        type: string
+        maxLength: 100
+      tsh_parent_id__ftTsuStartDate:
+        description: Parent Start date
+        type: string
+        maxLength: 10
+        example: yyyy-MM-dd
   FtActionRedirect:
     description: Action redirect
     type: object
@@ -7885,7 +7931,7 @@ definitions:
         type: string
         maxLength: 100
       usr_active:
-        description: Status
+        description: Active
         type: string
         maxLength: 1
         enum:

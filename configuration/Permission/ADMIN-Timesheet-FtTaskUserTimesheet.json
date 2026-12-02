@@ -2,7 +2,7 @@
  "prm_group_id__grp_name": "ADMIN",
  "prm_object": {
   "object": "Timesheet",
-  "label": "Time sheet",
+  "label": "Timesheet",
   "userkeylabel": "FtTaskUserTimesheet",
   "icon": "simplicite",
   "item": {"tsh_name": "FtTaskUserTimesheet"}

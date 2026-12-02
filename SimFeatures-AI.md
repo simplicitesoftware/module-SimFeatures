@@ -1611,6 +1611,13 @@ optional:
   tsh_input1: char(255)  # [col:tsh_input1]
   tsh_total1: float(11, 2)  # [col:tsh_total1]
 
+referenced:
+  ftTsuTskId: id  # [col:ft_tsu_tsk_id]
+  ftTskCode: char(100)  # [col:ft_tsk_code]
+  ftTsuUsrId: id  # [col:ft_tsu_usr_id]
+  usr_login: regexp(100)  # Login [col:usr_login]
+  ftTsuStartDate: date  # [col:ft_tsu_start_date]
+
 ```
 
 ### Enumerations

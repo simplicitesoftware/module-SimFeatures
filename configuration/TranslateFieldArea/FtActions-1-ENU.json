@@ -1,7 +1,7 @@
 {
  "tsl_object": {
   "object": "ObjectFieldArea",
-  "label": "Fields area",
+  "label": "Field area",
   "userkeylabel": "FtActions-1",
   "icon": "img/system/field_area",
   "item": {"ofa_name": "FtActions-1"}

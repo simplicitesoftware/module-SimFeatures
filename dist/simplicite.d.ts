@@ -1953,19 +1953,21 @@ declare class UIRenderDialog {
      * @param adapter Optional adapter to use
      * @param options Optional options to use
      * @param help Optional help
+     * @param p Optional navigation parameters (default starts a new navigation with the navigation bar)
      * @example
      * $ui.displayImportXML(null);
      * // with a specific adapter
      * $ui.displayImportXML(null, "MyXMLAdapter");
      */
-    displayImportXML(ctn: AnyContainer, adapter?: string, options?: string, help?: string): void;
+    displayImportXML(ctn: AnyContainer, adapter?: string, options?: string, help?: string, p?: NavParam): void;
     /**
      * Manage import CSV thru UI
      * @param ctn Optional container
+     * @param p Optional navigation parameters (default starts a new navigation with the navigation bar)
      * @example
      * $ui.displayImportCSV(null);
      */
-    displayImportCSV(ctn: AnyContainer): void;
+    displayImportCSV(ctn: AnyContainer, p?: NavParam): void;
 }
 
 /**
@@ -2546,7 +2548,7 @@ declare class List {
  */
 type NavAction = null | "add" | "new" | "del" | "none" | "first" | "prev" | "next" | "last";
 /** Type of a navigation item */
-type NavType = "form" | "list" | "view" | "extern" | "url" | "index" | "placemap" | "crosstab" | "agenda" | "updateAll" | "statusMetrics" | "tray" | "timesheet" | "gantt" | "dashboard" | "editTemplate" | "codeEditor" | "logViewer" | "other";
+type NavType = "form" | "list" | "view" | "extern" | "url" | "index" | "placemap" | "crosstab" | "agenda" | "updateAll" | "statusMetrics" | "tray" | "timesheet" | "gantt" | "dashboard" | "editTemplate" | "codeEditor" | "logViewer" | "importXML" | "importCSV" | "other";
 /** Navigation parameters */
 interface NavParam {
     /** to 'add' or start a 'new' nav */
@@ -5602,10 +5604,10 @@ declare class AIChatBot extends UIWidget<AIChatBotParam> {
     readonly conversation: string;
     /** Tools of the last response waiting for the answer of the user */
     private tools;
-    /** Rate limits of the provider given by the last response (see showLimits) */
-    private rateLimit?;
     /** Tokens of the conversation at the last response (context sent and answer), unknown after a compaction */
     private context?;
+    /** Tokens of the last response: input, read from the cache and output */
+    private lastTokens?;
     private recorder?;
     private chunks;
     private cancelled;
@@ -5631,18 +5633,40 @@ declare class AIChatBot extends UIWidget<AIChatBotParam> {
     private get input();
     /** Image to send */
     private get image();
-    /** Icon button `data-action=ai-<name>` */
+    /** Context panel above the input area */
+    private get contextPanel();
+    /** Bar below the message input */
+    private get inputBar();
+    /** Option buttons next to the "+" button */
+    private get options();
+    /** Icon button `btn-icon` `data-action=ai-<name>` */
     private iconButton;
     /**
-     * Builds the chatbot (the option buttons are added by the loading)
+     * Builds the chatbot: messages, context panel, image to send, message input and its bar (options, context, send)
      * @returns The chatbot element `.ai-chatbot`
      */
     protected draw(): JQuery<HTMLElement>;
-    /** Option buttons of the actions bar */
-    private get options();
     /**
-     * Option buttons and settings button of the actions bar: they depend on the server settings
-     * @returns Promise resolved when the buttons are added
+     * Shows or hides the options next to the "+" button
+     * @param open Shown (default: toggled)
+     */
+    private toggleOptions;
+    /** Shows or hides the context panel */
+    private toggleContext;
+    /**
+     * Context panel when shown: size of the conversation in a bar (maximum = context window of the model,
+     * else CONTEXT_MAX), model, tokens of the last response and compaction button
+     */
+    private refreshContext;
+    /**
+     * Number of tokens: as is below 1000, in k with one digit below a million (ex 1.5k),
+     * else in M with 2 digits rounded down (ex 1.99M for 1,996,000: never shown as full),
+     * without the trailing zeros of the decimals (ex 200k, 1.5M, 2M)
+     */
+    private static compact;
+    /**
+     * Dictation button in the options, when the speech recognition is configured, and settings of the provider
+     * @returns Promise resolved when loaded
      */
     protected load(): Promise<void>;
     /**
@@ -5677,38 +5701,31 @@ declare class AIChatBot extends UIWidget<AIChatBotParam> {
      */
     private static errorMessage;
     /**
-     * Usage in the actions bar: tokens of the last response (any provider), and remaining quota of the provider in a circle
-     * (the previous values are kept when the response has none)
-     * @param res Response of the provider with `usage` and `rateLimit` { limit, remaining, reset } (input tokens per minute)
-     * @param conversation Response of the conversation (size of its context), false for the compaction call
+     * Size of the conversation and tokens given by the last response (see the context panel and the automatic compaction)
+     * @param res Response of the provider with `usage`
+     * @param conversation Response of the conversation, false for the compaction call
      */
     private usage;
     /** Context window of the model of the provider chosen by the user (configuration `context_window`), undefined when not set */
     private static contextWindow;
-    /**
-     * Size of the conversation in the actions bar: tokens, part of the context window of the model in a circle when configured,
-     * and the button to compact it
-     * @param size Tokens of the conversation, none when unknown (new or compacted conversation)
-     */
-    private contextGauge;
     /**
      * Compaction of the conversation: the server replaces its history by a summary written by the assistant,
      * the messages stay displayed with a notice
      * @param auto Done after an answer near the context window of the model
      */
     private compactConversation;
-    /**
-     * Number of tokens or requests: as is below 1000, in k with one digit below a million (ex 1.5k),
-     * else in M with 2 digits rounded down (ex 1.99M for 1,996,000: a used quota never shown as full),
-     * without the trailing zeros of the decimals (ex 200k, 1.5M, 2M)
-     */
-    private static compact;
-    /** Dialog of all the limits of the provider (last response): remaining, limit, reset time, and how to work with them */
-    private showLimits;
     /** Text without HTML */
     private static escape;
     /** Answer in the last bot message, or below the last tools after a tools answer */
     private answer;
+    /** Permissions of the tools of the user loaded with the session (MCP_TOOLS), empty when invalid */
+    private static userTools;
+    /**
+     * Permissions of the tools of the user read from the server: MCP_TOOLS is created or completed by the server
+     * at the first use of the chatbot, after the loading of the session
+     * @returns Permissions by tool (the ones of the session when the server fails)
+     */
+    private static loadUserTools;
     /** Tools proposed by the assistant: accepted/refused by the permissions of the user, or asked */
     private addTools;
     /** Answer of the user to a tool */
@@ -6099,6 +6116,12 @@ declare class IndexSearch {
      * @param ctn div.searchbox container
      */
     searchBox(ctn: JQuery): void;
+    /**
+     * Open the index search dialog
+     * @example
+     * $view.index.searchDialog();
+     */
+    searchDialog(): void;
     private easterEgg;
     private handleSearchInput;
     /**
@@ -6816,6 +6839,7 @@ declare class Bootstrap5 {
      * @param params Parameters <code>\{ id, title, icon, content, hidden, collapsed, onCollapsed, footer \}</code>
      * @param params.id Panel ID
      * @param params.title Optional title or header
+     * @param params.level Optional heading level of a text title (default 2)
      * @param params.icon Optional icon name
      * @param params.content Body
      * @param params.hidden Hidden?
@@ -6836,6 +6860,7 @@ declare class Bootstrap5 {
     panel(params: {
         id?: string;
         title?: AnyContent;
+        level?: number;
         icon?: string;
         content?: AnyContent;
         hidden?: boolean;
@@ -6849,6 +6874,7 @@ declare class Bootstrap5 {
     card: (params: {
         id?: string;
         title?: AnyContent;
+        level?: number;
         icon?: string;
         content?: AnyContent;
         hidden?: boolean;
@@ -9744,6 +9770,16 @@ declare class Board {
     easterEgg(name: string, egg?: string, jsfile?: string): boolean;
     /** Load and launch the easter egg */
     loadEasterEgg(egg: string, jsfile: string): Promise<void>;
+    /**
+     * Get an allowed easter egg without launching it
+     * @param name entry name in SIM_EASTER_EGGS: true or 'devmode' only
+     * @param egg JS egg name
+     * @param jsfile resource name of the egg script
+     * @returns the egg object, undefined if not allowed or not loaded
+     */
+    getEasterEgg(name: string, egg: string, jsfile: string): Promise<KeyObject | undefined>;
+    /** Load the script of the easter egg once */
+    private loadEasterEggScript;
 }
 
 /** Parameters of the bulk update form */
@@ -9892,6 +9928,59 @@ type ImportXMLParams = {
     stoponerror?: boolean;
 };
 /**
+ * Parameters of the CSV import service (IMPORTCSV)
+ */
+type ImportCSVParams = {
+    /** Data file in the multi-part POST */
+    file?: {
+        file: File;
+        name: string;
+        id: string;
+    };
+    /** Data file location */
+    url?: string;
+    /** Object name */
+    object?: string;
+    /** Data encoding (default UTF-8) */
+    encoding?: string;
+    /** Separator: ';', ',', '|' or 'tab' */
+    separator?: string;
+    /** Quote character */
+    quote?: string;
+    /** Import mode */
+    mode?: string;
+    /** New line substitution in values */
+    newline?: string;
+    /** Comment symbol */
+    comment?: string;
+    /** First line is the header: yes or no */
+    header?: string;
+    /** Mappings field:col[:transform],... */
+    mappings?: string;
+};
+/**
+ * Data of the XML import form
+ */
+type ImportXMLData = {
+    /** Selectable adapters */
+    adapters?: string[];
+    /** Selected adapter */
+    adapter?: string;
+    /** Adapter parameters: param1=1;param2=2 */
+    options?: string;
+    /** Help content */
+    help?: AnyContent;
+};
+/**
+ * Data of the CSV import form
+ */
+type ImportCSVData = {
+    /** Selectable objects */
+    objects?: string[];
+    /** Help content */
+    help?: AnyContent;
+};
+/**
  * Import data rendering
  */
 declare class Import {
@@ -9904,22 +9993,14 @@ declare class Import {
      * @param data
      * @param send callback to post data
      */
-    display(ctn: Container, data: {
-        help?: AnyContent;
-        adapters?: string[];
-        adapter?: string;
-        options?: string;
-    }, send: (data: ImportXMLParams) => void): void;
+    display(ctn: Container, data: ImportXMLData, send: (data: ImportXMLParams) => void): void;
     /**
      * Import CSV interface
      * @param ctn Container
      * @param data objects and help
      * @param send callback to post data
      */
-    displayCSV(ctn: Container, data: {
-        help?: AnyContent;
-        objects?: string[];
-    }, send: (data: KeyObject) => void): void;
+    displayCSV(ctn: Container, data: ImportCSVData, send: (data: ImportCSVParams) => void): void;
 }
 
 /** Records to merge */
@@ -14649,6 +14730,7 @@ type EditorTab = {
  */
 declare class CodeEditor {
     private selectedTab?;
+    private gotoTarget?;
     private hasChanged;
     private codeEditor;
     private tab;
@@ -14689,7 +14771,7 @@ declare class CodeEditor {
     /**
      * Display the editor form
      * @param {jQuery} ctn container
-     * @param {Object} p optional parameters
+     * @param {Object} p optional parameters: source to open (object, row_id, field), and goto = text of the line to place the cursor on
      * @param {function} cbk optional callback
      * @function
      */
@@ -14697,6 +14779,7 @@ declare class CodeEditor {
         object?: string | string[];
         row_id?: string | string[];
         field?: string;
+        goto?: string | string[];
     }, cbk?: Callback): void;
     /**
      * Close the editor: ask to save the pending changes before leaving
@@ -15252,7 +15335,7 @@ declare class UIGit {
  */
 declare const Git: (params?: KeyObject) => UIGit;
 
-type TemplateEntity = "ObjectInternal" | "View";
+type TemplateEntity = "ObjectInternal" | "View" | "BPMActivity";
 /** Target of a template editor */
 type TemplateTarget = TemplateEntity | "ObjectInternalRow" | "ObjectInternalSearch";
 /** Log viewer parameters (see `$ui.displayLogViewer`) */
@@ -15400,8 +15483,8 @@ declare class UIRenderMaker {
     /**
      * Template editor
      * @param ctn Container
-     * @param target ObjectInternal or View or ObjectInternalRow or ObjectInternalSearch
-     * @param rowId Object/view ID
+     * @param target ObjectInternal or View or ObjectInternalRow or ObjectInternalSearch, or BPMActivity (template of a process activity)
+     * @param rowId Object/view/activity ID
      * @example
      * $ui.displayTemplate(null, "ObjectInternal", objectId);
      */
@@ -15457,8 +15540,9 @@ declare class TemplateEditor {
     /**
      * Open the template editor in a container, with its navigation and save before quit
      * @param ctn Container
-     * @param target Template to edit: ObjectInternal (form), ObjectInternalRow (edit list row), ObjectInternalSearch (search page) or View
-     * @param rowId Row ID of the object (ObjectInternal) or the view (View)
+     * @param target Template to edit: ObjectInternal (form), ObjectInternalRow (edit list row), ObjectInternalSearch (search page), View
+     * or BPMActivity (template of a process activity)
+     * @param rowId Row ID of the object (ObjectInternal), the view (View) or the activity (BPMActivity)
      */
     static render(ctn: AnyContainer, target: TemplateTarget, rowId: string): void;
     object?: UIBusinessObject;
@@ -15470,6 +15554,7 @@ declare class TemplateEditor {
     entity?: TemplateEntity;
     isObject?: boolean;
     isView?: boolean;
+    isActivity?: boolean;
     isObjectRow?: boolean;
     isObjectSearch?: boolean;
     isGrid?: boolean;
@@ -15517,6 +15602,11 @@ declare class TemplateEditor {
     private insertViewItem;
     private insertStatesNavbar;
     private selectField;
+    private activityMeta;
+    private activityForm;
+    private activityFields;
+    private selectActivityField;
+    private editActivityField;
     private insertForeignKey;
     private selectRef;
     private insertExtern;
@@ -15595,6 +15685,8 @@ declare class TemplateEditor {
      */
     display(ctn: Container, t: TemplateEntity, def: BusinessObject, inst: UIBusinessObject | {
         metadata: View;
+    } | {
+        metadata: KeyObject;
     }, target: TemplateTarget): Promise<void>;
     private static _iconPickerTarget?;
     /**
@@ -16014,6 +16106,8 @@ interface LoadPart {
     wait?: boolean;
     /** Path relative to the root */
     path?: string;
+    /** true to insert a `HTML` content as safe HTML (default false: the UI parts may contain scripts) */
+    safe?: boolean;
 }
 /** Resource to load with a callback */
 type LoadPartOnload = LoadPart & {
@@ -16085,6 +16179,7 @@ declare class Factory {
      * @param part.target optional selector to append the "HTML" part
      * @param part.silent true for no logging (not found 404)
      * @param part.force ignore the local cache
+     * @param part.safe true to insert the "HTML" part as safe HTML
      * @example
      * await $factory.loadPart({ name: "myPart", url: "/my/part.html", target: "#myTarget" } as LoadPart);
      */
@@ -19323,6 +19418,7 @@ declare class Menu {
      * $view.menu.init();
      */
     init(): void;
+    private skipLink;
     private item;
     private toggle;
     private itemTop;
@@ -24130,7 +24226,7 @@ declare class Grant {
     /** User responsibilities */
     responsibilities?: string[];
     /** Available import adapters */
-    adapters?: KeyObject[];
+    adapters?: string[];
     /** Granted objects */
     objects?: KeyObject;
     /** Shortcuts */
@@ -24544,7 +24640,7 @@ declare class UIComponent<Def = unknown, RenderParam = unknown, InitParam = unkn
 }
 
 /** Rendering options of a view */
-interface UIViewParam extends Pick<ViewParam, "parent" | "home" | "edit" | "useCopyLink"> {
+interface UIViewParam extends Pick<ViewParam, "parent" | "home" | "edit" | "useCopyLink" | "headingLevel"> {
     /** Load tabs content in lazy mode / on click (default true) */
     lazy?: boolean;
 }
@@ -24590,6 +24686,7 @@ declare class UIView extends UIComponent<UIObjectView, UIViewParam> {
      * @param options.lazy load tabs content in lazy mode / on click (default true)
      * @param options.edit edit mode for gridstack
      * @param options.useCopyLink add the copy link addon?
+     * @param options.headingLevel heading level of the item titles (default 2)
      * @param cbk optional callback when rendered
      * @returns The view element
      * @example
@@ -24730,6 +24827,8 @@ type ViewParam = {
     useCopyLink?: boolean;
     /** Edit mode */
     edit?: boolean;
+    /** Heading level of the item titles (default 2, a sub-view is one level below its view) */
+    headingLevel?: number;
     /** Optional before load callback */
     beforeload?: (ctn: Container, view?: View) => void;
     /** Optional onload callback */
@@ -25132,8 +25231,8 @@ declare class UIRenderUser {
      * Display a mentions resource
      * @param ctn Optional container (dialog if unset)
      * @param options Options
-     * @param options.name HTML content name (default 'MENTIONS')
-     * @param options.title Optional dialog title (default name translation)
+     * @param options.name HTML content name (default 'MENTIONS', 'WCAG' for the keyboard access page in the user language)
+     * @param options.title Optional page or dialog title (default name translation)
      * @param options.width Optional dialog width (default 70%)
      * @example
      * $ui.displayMentions(null, { name: "MY_LEGAL_NOTICE", title: "Legal notice", width: "50%" });
@@ -25497,6 +25596,8 @@ declare class UIEngine extends UIEngineBase implements UIRenders {
     isWorkShortcut(shortcut: Shortcut): boolean;
     /** System shortcuts opened outside the work area: dialog, docked panel, dropdown or model picker */
     private static readonly NOT_WORK_SHORTCUTS;
+    /** System shortcuts of a page with its own navigation: opened in the main work when the work area is not splitted */
+    private static readonly NAV_SHORTCUTS;
     /**
      * Main menu handler
      * @param data Menu data
@@ -26649,4 +26750,4 @@ declare function displaySitemap(ctn?: AnyContainer): void;
 var Simplicite$1 = Simplicite;
 
 export { $app, $console, $factory, $grant, $nav, $tools, $ui, $view, $widget, A11y, Accordion, AddonBar, Ajax, AppConstants, AsyncFunction, Bam, BarOverflow, Board, Bootstrap5, Breadcrumb, BusinessObject, BusinessProcess, CSSCOLORS, Calculator, Camera, Cards, Carousel, CharCounter, Charts, CircularProgressBar, CodeScanner, ColorPicker, Completion, Context, ContextMenu, Counter, Crosstab, DocUploader, ErrorLevel, EventWebSocket, External, ExternalObject, Factory, Feedback, FieldType, FieldTypeLabels, Firebase, Form, Gateway, Globals, Grant, GridEditor, Guide, ImagePreview, Import, IndexSearch, JQueryExtension, Legacy, List, LoadingToast, MarkdownEditor, MediaSize, Menu, Merge, MessageLevel, NewsWidget, Notepad, OCR, ObjectField, Palettes, PasswordChange, Prefs, ProgressBar, Rendering, ScratchPad, Search, SearchBar, SearchMode, Session, SimpliciteColors, Slider, Social, SocialCompletion, Speech, StarSlider, StatusMetrics, StringExtension, SwitchButton, SyncQueue, Timeline, Timesheet, Toast, Tray, Tree, TreeView, UI, UIAction, UIArea, UIBusinessObject, UIBusinessProcess, UICalendar, UIColor, UIComponent, UIEngine, UIExternalObject, UIField, UIFieldBigDecimal, UIFieldBoolean, UIFieldColor, UIFieldDate, UIFieldDateTime, UIFieldDocument, UIFieldEmail, UIFieldEnum, UIFieldEnumMulti, UIFieldFloat, UIFieldGeoCoords, UIFieldHtml, UIFieldId, UIFieldImage, UIFieldInt, UIFieldLongString, UIFieldNotepad, UIFieldObject, UIFieldPhoneNum, UIFieldRegexp, UIFieldTime, UIFieldUrl, UILoader, UIMap, UINavigator, UIRenderDialog, UIRenderForm, UIRenderList, UIRenderMaker, UIRenderReference, UIRenderUser, UIRenderView, UISplitter, UITray, UIUtil, UIView, UIViewer, UIWidget, UIWorkflow, Updatable, Update, UploadProgress, View, ViewClasses, ViewType, Visibility, WebNews, WebPush, Widget, WidgetClasses, Workflow, ZIP, buildSitemap, Simplicite$1 as default, displaySitemap };
-export type { A11yLevel, A11yOptions, AccordionOptions, AccordionParam, Action, ActionGroup, ActionHandler, ActionHandlers, ActionLevel, ActionSize, ActionType, ActivityFile, ActivityMetadata, ActivityStatus, Addon, AddonBarItem, Agenda, AjaxNamespace, AlertCallback, AlertLevel, AlertParam, AlertType, AnyAddon, AnyContainer, AnyContent, AppConstantsType, Area, AreaParam, Associate, BackendConstants, BamParam, BarOverflowOptions, Bookmark, BookmarkParam, Bookmarks, BreadcrumbParam, Button, CSSColors, CalculatorParam, CalendarParam, CallResponse, Callback, CameraParam, CardsParam, CarouselOptions, CarouselParam, CharCounterParam, ChartClickHandler, ChartParam, CircularProgressBarOptions, CodeScannerParam, ColorPickerHandler, ColorSet, CompletionOptions, CompletionParam, ConfirmRun, ConstraintFunction, Container, ContextMenuParam, ContextMetrics, Contrast, CounterParam, CountersExampleParam, CountersParam, CreateLink, CreateParam, CrosstabAxis, CrosstabAxisType, CrosstabData, CrosstabMetadata, CrosstabMethod, CrosstabNavParam, CrosstabNode, CrosstabParam, Datamap, DevOptions, DialogAction, DialogParam, DocUploaderParam, DocumentDB, DontAskAgainParam, DrawSearchOptions, DropdownItem, EnumItem, EventCloseParam, ExternalData, ExternalMetadata, ExternalParam, FeedbackData, FeedbackParam, FieldAddon, FieldCase, FieldDisplay, FieldFilter, FieldLinkMap, FieldMetrics, FieldNumFormat, FieldOrderNulls, FieldParam, FieldSearch, FieldSearchFixed, FieldValue, Filters, FirebaseMessage, FirebaseRecipients, FirebaseServiceData, FollowLink, Font, FormActions, FormParam, GetParam, GoogleParam, GridEditorJson, GridEditorOptions, GridEditorParam, GuideMetadata, HSV, IconsMetadata, ImagePreviewParam, ImportXMLParams, IndexMetadata, IndexParam, InlineObject, InlineParam, InputAddon, JQueryHandler, JSVG, Job, JobFunction, KeepAlive, KeyBoolean, KeyBusinessObjectHook, KeyBusinessProcessHook, KeyConstraint, KeyExternalObject, KeyHash, KeyNumber, KeyObject, KeyObjectHook, KeyString, KeyStrings, Link, ListActions, ListEditMode, ListLayout, ListParam, ListRowsActions, ListSearchMode, ListSelection, LoadParam, LoadPart, LoadPartOnload, LoadTarget, LoadTargetArea, LoadingToastParam, LocalLogin, LogViewerParam, MainMenu, MapParam, MapSettings, MarkdownEditorParam, MenuGridOptions, MenuItem, MenuParam, MenuSettings, MergeParam, MergeSaveParam, MessageAny, MessageFromBack, MessageJSON, MessageSaveRows, MessageText, MessagesPerRow, MetaObject, ModuleAjax, MousePos, NavAction, NavFocus, NavHistItem, NavItem, NavParam, NavType, NewTabPosition, News, NewsDisplayOptions, NewsTickerOptions, NotepadParam, NotifyObject, NotifyObjectType, OKLAB, ObjectHookFunction, ObjectMetadata, Palette, PaletteColors, PaletteName, PalettePickerParam, ParentObject, PillboxItem, PillboxParam, Place, Placemap, PlotSerie, Point, Position, PredefSearch, PrefItem, PrefType, Prefixed, PrefsParam, PrintTemplate, ProcessAction, ProcessActionType, ProcessMetadata, ProcessParam, ProgressBarParam, ProgressBarValueOptions, ProgressHandler, ProgressStatus, PromisesParam, RGB, RGBA, Rect, RenderFunction, Resource, RoadRender, RowActions, RowData, RowDataMeta, RowGroupBy, RowGroupByKey, RowItem, RowPartial, RowTree, SaveParam, Scope, ScratchPadParam, SearchAjax, SearchAjaxGroupBy, SearchAjaxList, SearchAjaxMetadata, SearchAjaxPartial, SearchAjaxTree, SearchBarParam, SearchParam, SearchPredefParam, Shortcut, ShortcutKey, ShortcutKeys, ShowViewsMode, SimpliciteInterface, Size, SliderParam, SocialCompletionParam, SocialFollowStatus, SocialParam, SocialPost, SocialShareConfig, SocialShareData, SocialShareProvider, SocialStatus, SocialUser, SpeechRecognitionParam, SpeechSynthesisParam, SplitPart, SplitterOptions, StarSliderParam, StatusCountData, StatusDurationData, StatusMetricsData, StatusMetricsDisplayParam, StatusMetricsInput, StatusMetricsParam, StatusMetricsShow, StatusPieData, StatusTerminalData, SubMenu, SummaryParam, SwitchButtonParam, Tab, Tabs, TargetObject, TempPillbox, TempPillboxes, TemplateEntity, TemplateTarget, Theme, ThemeBase, TimelineLabels, TimelineOptions, TimelineParam, TimesheetData, TimesheetGanttBlock, TimesheetGanttChange, TimesheetGanttData, TimesheetGanttMeta, TimesheetGanttNode, TimesheetGanttParam, TimesheetGanttResult, TimesheetInputs, TimesheetLine, TimesheetMetadata, TimesheetOptions, TimesheetParam, TimesheetPeriod, TimesheetShift, TimesheetTotal, ToastParam, TrackerCallback, TrackerData, TrackerParam, TrackerTask, Transition, TrayActor, TrayCard, TrayColumn, TreeNode, TreeNodeList, TreeParam, UIObjectAction, UIObjectArea, UIObjectField, UIObjectView, UIRenders, UIViewNamespace, UIViewParam, UIWidgetArgs, UIWidgetParam, UpdateFormParam, UpdateParam, UploadProgressParam, UsageUser, UserFilterParam, ViewAddonsOptions, ViewFilter, ViewItem, ViewItemContent, ViewItemContentData, ViewItemType, ViewParam, WebPushData, WidgetItem, WidgetNamespace, WorkAreaOptions, WorkAreaSize, WorkTabContextMenu, WorkTabInfos, WorkTabOptions };
+export type { A11yLevel, A11yOptions, AccordionOptions, AccordionParam, Action, ActionGroup, ActionHandler, ActionHandlers, ActionLevel, ActionSize, ActionType, ActivityFile, ActivityMetadata, ActivityStatus, Addon, AddonBarItem, Agenda, AjaxNamespace, AlertCallback, AlertLevel, AlertParam, AlertType, AnyAddon, AnyContainer, AnyContent, AppConstantsType, Area, AreaParam, Associate, BackendConstants, BamParam, BarOverflowOptions, Bookmark, BookmarkParam, Bookmarks, BreadcrumbParam, Button, CSSColors, CalculatorParam, CalendarParam, CallResponse, Callback, CameraParam, CardsParam, CarouselOptions, CarouselParam, CharCounterParam, ChartClickHandler, ChartParam, CircularProgressBarOptions, CodeScannerParam, ColorPickerHandler, ColorSet, CompletionOptions, CompletionParam, ConfirmRun, ConstraintFunction, Container, ContextMenuParam, ContextMetrics, Contrast, CounterParam, CountersExampleParam, CountersParam, CreateLink, CreateParam, CrosstabAxis, CrosstabAxisType, CrosstabData, CrosstabMetadata, CrosstabMethod, CrosstabNavParam, CrosstabNode, CrosstabParam, Datamap, DevOptions, DialogAction, DialogParam, DocUploaderParam, DocumentDB, DontAskAgainParam, DrawSearchOptions, DropdownItem, EnumItem, EventCloseParam, ExternalData, ExternalMetadata, ExternalParam, FeedbackData, FeedbackParam, FieldAddon, FieldCase, FieldDisplay, FieldFilter, FieldLinkMap, FieldMetrics, FieldNumFormat, FieldOrderNulls, FieldParam, FieldSearch, FieldSearchFixed, FieldValue, Filters, FirebaseMessage, FirebaseRecipients, FirebaseServiceData, FollowLink, Font, FormActions, FormParam, GetParam, GoogleParam, GridEditorJson, GridEditorOptions, GridEditorParam, GuideMetadata, HSV, IconsMetadata, ImagePreviewParam, ImportCSVData, ImportCSVParams, ImportXMLData, ImportXMLParams, IndexMetadata, IndexParam, InlineObject, InlineParam, InputAddon, JQueryHandler, JSVG, Job, JobFunction, KeepAlive, KeyBoolean, KeyBusinessObjectHook, KeyBusinessProcessHook, KeyConstraint, KeyExternalObject, KeyHash, KeyNumber, KeyObject, KeyObjectHook, KeyString, KeyStrings, Link, ListActions, ListEditMode, ListLayout, ListParam, ListRowsActions, ListSearchMode, ListSelection, LoadParam, LoadPart, LoadPartOnload, LoadTarget, LoadTargetArea, LoadingToastParam, LocalLogin, LogViewerParam, MainMenu, MapParam, MapSettings, MarkdownEditorParam, MenuGridOptions, MenuItem, MenuParam, MenuSettings, MergeParam, MergeSaveParam, MessageAny, MessageFromBack, MessageJSON, MessageSaveRows, MessageText, MessagesPerRow, MetaObject, ModuleAjax, MousePos, NavAction, NavFocus, NavHistItem, NavItem, NavParam, NavType, NewTabPosition, News, NewsDisplayOptions, NewsTickerOptions, NotepadParam, NotifyObject, NotifyObjectType, OKLAB, ObjectHookFunction, ObjectMetadata, Palette, PaletteColors, PaletteName, PalettePickerParam, ParentObject, PillboxItem, PillboxParam, Place, Placemap, PlotSerie, Point, Position, PredefSearch, PrefItem, PrefType, Prefixed, PrefsParam, PrintTemplate, ProcessAction, ProcessActionType, ProcessMetadata, ProcessParam, ProgressBarParam, ProgressBarValueOptions, ProgressHandler, ProgressStatus, PromisesParam, RGB, RGBA, Rect, RenderFunction, Resource, RoadRender, RowActions, RowData, RowDataMeta, RowGroupBy, RowGroupByKey, RowItem, RowPartial, RowTree, SaveParam, Scope, ScratchPadParam, SearchAjax, SearchAjaxGroupBy, SearchAjaxList, SearchAjaxMetadata, SearchAjaxPartial, SearchAjaxTree, SearchBarParam, SearchParam, SearchPredefParam, Shortcut, ShortcutKey, ShortcutKeys, ShowViewsMode, SimpliciteInterface, Size, SliderParam, SocialCompletionParam, SocialFollowStatus, SocialParam, SocialPost, SocialShareConfig, SocialShareData, SocialShareProvider, SocialStatus, SocialUser, SpeechRecognitionParam, SpeechSynthesisParam, SplitPart, SplitterOptions, StarSliderParam, StatusCountData, StatusDurationData, StatusMetricsData, StatusMetricsDisplayParam, StatusMetricsInput, StatusMetricsParam, StatusMetricsShow, StatusPieData, StatusTerminalData, SubMenu, SummaryParam, SwitchButtonParam, Tab, Tabs, TargetObject, TempPillbox, TempPillboxes, TemplateEntity, TemplateTarget, Theme, ThemeBase, TimelineLabels, TimelineOptions, TimelineParam, TimesheetData, TimesheetGanttBlock, TimesheetGanttChange, TimesheetGanttData, TimesheetGanttMeta, TimesheetGanttNode, TimesheetGanttParam, TimesheetGanttResult, TimesheetInputs, TimesheetLine, TimesheetMetadata, TimesheetOptions, TimesheetParam, TimesheetPeriod, TimesheetShift, TimesheetTotal, ToastParam, TrackerCallback, TrackerData, TrackerParam, TrackerTask, Transition, TrayActor, TrayCard, TrayColumn, TreeNode, TreeNodeList, TreeParam, UIObjectAction, UIObjectArea, UIObjectField, UIObjectView, UIRenders, UIViewNamespace, UIViewParam, UIWidgetArgs, UIWidgetParam, UpdateFormParam, UpdateParam, UploadProgressParam, UsageUser, UserFilterParam, ViewAddonsOptions, ViewFilter, ViewItem, ViewItemContent, ViewItemContentData, ViewItemType, ViewParam, WebPushData, WidgetItem, WidgetNamespace, WorkAreaOptions, WorkAreaSize, WorkTabContextMenu, WorkTabInfos, WorkTabOptions };

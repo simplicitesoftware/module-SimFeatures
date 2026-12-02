@@ -309,6 +309,10 @@ components:
           - DRAFT
           - VALID
           - LOCKED
+        tsh_parent_id__ftTsuUsrId__usr_login:
+          description: Login
+          type: string
+          maxLength: 100
         tsh_year:
           description: Year
           type: string
@@ -317,6 +321,10 @@ components:
           description: Input1
           type: string
           maxLength: 255
+        tsh_parent_id__ftTsuTskId:
+          description: Parent Task
+          type: string
+          maxLength: 11
         tsh_parent_id:
           description: Assign reference
           type: string
@@ -325,10 +333,23 @@ components:
           description: Month
           type: string
           maxLength: 2
+        tsh_parent_id__ftTsuUsrId:
+          description: Parent User
+          type: string
+          maxLength: 11
         row_id:
           description: Unique technical row ID
           type: string
           maxLength: 11
+        tsh_parent_id__ftTsuTskId__ftTskCode:
+          description: Parent Task Code
+          type: string
+          maxLength: 100
+        tsh_parent_id__ftTsuStartDate:
+          description: Parent Start date
+          type: string
+          maxLength: 10
+          example: yyyy-MM-dd
     FtActionRedirect:
       description: Action redirect
       type: object
@@ -588,7 +609,7 @@ components:
           type: string
           maxLength: 100
         usr_active:
-          description: Status
+          description: Active
           type: string
           maxLength: 1
           enum:
@@ -4157,6 +4178,36 @@ paths:
       - schema:
           type: string
         in: query
+        name: tsh_parent_id__ftTsuTskId
+        description: Search filter for Parent Task
+        required: false
+      - schema:
+          type: string
+        in: query
+        name: tsh_parent_id__ftTsuTskId__ftTskCode
+        description: Search filter for Parent Task Code
+        required: false
+      - schema:
+          type: string
+        in: query
+        name: tsh_parent_id__ftTsuUsrId
+        description: Search filter for Parent User
+        required: false
+      - schema:
+          type: string
+        in: query
+        name: tsh_parent_id__ftTsuUsrId__usr_login
+        description: Search filter for Login
+        required: false
+      - schema:
+          type: string
+        in: query
+        name: tsh_parent_id__ftTsuStartDate
+        description: Search filter for Parent Start date
+        required: false
+      - schema:
+          type: string
+        in: query
         name: tsh_year
         description: Search filter for Year
         required: false
@@ -4627,7 +4678,7 @@ paths:
           - '3'
         in: query
         name: usr_active
-        description: Search filter for Status
+        description: Search filter for Active
         required: false
       - schema:
           type: string
