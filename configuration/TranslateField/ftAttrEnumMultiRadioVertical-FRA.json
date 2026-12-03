@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "Field",
-  "label": "Field",
-  "userkeylabel": "ftAttrEnumMultiRadioVertical",
-  "icon": "img/system/field",
   "item": {"fld_name": "ftAttrEnumMultiRadioVertical"}
  },
  "tsl_lang": "FRA",

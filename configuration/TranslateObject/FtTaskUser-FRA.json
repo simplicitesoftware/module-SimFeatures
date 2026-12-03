@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "ObjectInternal",
-  "label": "Business object",
-  "userkeylabel": "FtTaskUser",
-  "icon": "img/system/business_object",
   "item": {"obo_name": "FtTaskUser"}
  },
  "tsl_lang": "FRA",

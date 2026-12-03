@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "ObjectInternal",
-  "label": "Business object",
-  "userkeylabel": "FtObjInlineChild",
-  "icon": "img/system/business_object",
   "item": {"obo_name": "FtObjInlineChild"}
  },
  "tsl_lang": "FRA",

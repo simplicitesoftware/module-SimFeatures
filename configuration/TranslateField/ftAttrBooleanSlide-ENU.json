@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "Field",
-  "label": "Field",
-  "userkeylabel": "ftAttrBooleanSlide",
-  "icon": "img/system/field",
   "item": {"fld_name": "ftAttrBooleanSlide"}
  },
  "tsl_lang": "ENU",

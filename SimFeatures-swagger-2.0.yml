@@ -2678,8 +2678,12 @@ paths:
         type: string
         required: false
         enum:
-        - ENU
         - FRA
+        - ENU
+        - ESP
+        - GER
+        - ITA
+        - POR
       - in: query
         name: usr_email
         description: Search filter for Email address
@@ -7983,8 +7987,12 @@ definitions:
         type: string
         maxLength: 3
         enum:
-        - ENU
         - FRA
+        - ENU
+        - ESP
+        - GER
+        - ITA
+        - POR
       row_id:
         description: Unique technical row ID
         type: string

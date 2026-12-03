@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "Field",
-  "label": "Field",
-  "userkeylabel": "ftAttrIntegerMonetary",
-  "icon": "img/system/field",
   "item": {"fld_name": "ftAttrIntegerMonetary"}
  },
  "tsl_lang": "ENU",

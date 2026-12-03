@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "ObjectFieldSystem",
-  "label": "Object field",
-  "userkeylabel": "FtTask ftTskName 42",
-  "icon": "img/system/object_field",
   "item": {
    "obf_object_id__obo_name": "FtTask",
    "obf_field_id__fld_name": "ftTskName",

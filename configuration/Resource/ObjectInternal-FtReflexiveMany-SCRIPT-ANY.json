@@ -1,9 +1,6 @@
 {
  "res_object": {
   "object": "ObjectInternal",
-  "label": "Business object",
-  "userkeylabel": "FtReflexiveMany",
-  "icon": "img/system/business_object",
   "item": {"obo_name": "FtReflexiveMany"}
  },
  "res_type": "JS",

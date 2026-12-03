@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "Field",
-  "label": "Field",
-  "userkeylabel": "ftAttrDocumentMultiBox",
-  "icon": "img/system/field",
   "item": {"fld_name": "ftAttrDocumentMultiBox"}
  },
  "tsl_lang": "ENU",

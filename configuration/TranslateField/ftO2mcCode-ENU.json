@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "Field",
-  "label": "Field",
-  "userkeylabel": "ftO2mcCode",
-  "icon": "img/system/field",
   "item": {"fld_name": "ftO2mcCode"}
  },
  "tsl_lang": "ENU",

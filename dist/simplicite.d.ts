@@ -2331,10 +2331,9 @@ declare class List {
     /**
      * Bind the scroll events to keep the table header visible (sticky header).
      * @param ctn Main container
-     * @param div List container with scrollable parents
      * @param thead Table header
      */
-    stickyHeader(ctn: Container, div: Container, thead: JQuery): void;
+    stickyHeader(ctn: Container, thead: JQuery): void;
     private trTotals;
     private showColAction;
     private rowGroupBy;
@@ -2613,6 +2612,8 @@ type NavItem = NavHistItem & {
     /** Callback (not serializable) */
     callback?: any;
 };
+/** Selected tab index per tabs area of the views, key "<view>:<area>" */
+type ViewTabs = KeyNumber;
 /**
  * Navigation controller
  */
@@ -2624,6 +2625,7 @@ declare class UINavigator {
     private _restoreFocus;
     private _hist;
     private _timer1?;
+    private _viewTabs;
     /**
      * Constructor
      * @param ctn Optional container (popup, div...)
@@ -2674,6 +2676,27 @@ declare class UINavigator {
      * const id = nav.navId();
      */
     navId(id?: string): string | undefined;
+    /**
+     * Selected tab of a tabs area of a view displayed in this navigation
+     * @param view View name
+     * @param area Index of the tabs area in the view
+     * @returns selected tab index (default 0)
+     * @example
+     * const nav = $ui.getNav(ctn);
+     * const i = nav.getViewTab("MyView", 0);
+     */
+    getViewTab(view: string, area: number): number;
+    /**
+     * Set the selected tab of a tabs area of a view displayed in this navigation
+     * (saved with the navigation in the work-area state)
+     * @param view View name
+     * @param area Index of the tabs area in the view
+     * @param tab Selected tab index
+     * @example
+     * const nav = $ui.getNav(ctn);
+     * nav.setViewTab("MyView", 0, 1);
+     */
+    setViewTab(view: string, area: number, tab: number): void;
     /**
      * Suffix of a DOM ID built with an object instance to be unique per navigator:
      * the navigator Id, unless the instance already ends with it (instance of $ui.getNavObject)
@@ -5586,7 +5609,7 @@ interface AIChatBotParam extends UIWidgetParam {
 }
 /**
  * AI chatbot: conversation with the assistant of the MCP client (`AiMcpClientApi`),
- * with images, dictation, tools accepted by the user and settings of the LLM.
+ * with images, dictation, tools accepted by the user, choice of the provider and permissions of the tools.
  * Each instance has its own conversation (several chatbots in the multi work-areas mode).
  * @example
  * const bot = new $widget.AIChatBot({ specialisation: "Sales", ctn });
@@ -5598,12 +5621,13 @@ declare class AIChatBot extends UIWidget<AIChatBotParam> {
     private static provider?;
     /** Configured providers { provider, model } */
     private static providers?;
-    private static providerParams?;
     private static speechSupported?;
     /** Conversation ID (parameter `conversation`, default a new random ID) */
     readonly conversation: string;
     /** Tools of the last response waiting for the answer of the user */
     private tools;
+    /** Abort of the current call of the assistant (see stop) */
+    private abort?;
     /** Tokens of the conversation at the last response (context sent and answer), unknown after a compaction */
     private context?;
     /** Tokens of the last response: input, read from the cache and output */
@@ -5619,12 +5643,13 @@ declare class AIChatBot extends UIWidget<AIChatBotParam> {
     /**
      * Calls the API
      * @param data JSON data with the request type `reqType`
-     * @returns promise of the JSON response, undefined when the response is not JSON
+     * @param signal Optional signal to abort the request (the server ends its processing)
+     * @returns promise of the JSON response, undefined when the response is not JSON or the request is aborted
      */
     static callApi<T = KeyObject>(data: {
         reqType?: string;
         [key: string]: unknown;
-    }): Promise<T | undefined>;
+    }, signal?: AbortSignal): Promise<T | undefined>;
     /** Messages area */
     private get messages();
     /** Input area */
@@ -5665,7 +5690,7 @@ declare class AIChatBot extends UIWidget<AIChatBotParam> {
      */
     private static compact;
     /**
-     * Dictation button in the options, when the speech recognition is configured, and settings of the provider
+     * Dictation button in the options, when the speech recognition is configured, and configured providers
      * @returns Promise resolved when loaded
      */
     protected load(): Promise<void>;
@@ -5687,12 +5712,23 @@ declare class AIChatBot extends UIWidget<AIChatBotParam> {
     private history;
     /** Sends the message and the image of the input */
     send(): void;
+    /** Calls the assistant, abortable by the stop button */
+    private call;
+    /**
+     * Stop asked by the user: the current call of the assistant is abandoned, its answer and its tools are not displayed
+     * and the assistant is not called again
+     */
+    stop(): void;
     /** Bot message, waiting for the answer without html */
     private botMessage;
-    /** Enables or disables the input */
+    /**
+     * Enables or disables the input
+     * @param on Enabled
+     * @param stoppable Disabled during a call of the assistant: stop button in place of the send button
+     */
     private enable;
     private scroll;
-    /** Displays the response, the error or the tools to accept (always enables the chatbot again) */
+    /** Displays the response, the error or the tools to accept (enables the chatbot again, except during a new call with the tools) */
     private response;
     /**
      * Error message with its detail: error of the LLM provider `response: { code, error }` (rate limit, key, request...)
@@ -5723,14 +5759,24 @@ declare class AIChatBot extends UIWidget<AIChatBotParam> {
     /**
      * Permissions of the tools of the user read from the server: MCP_TOOLS is created or completed by the server
      * at the first use of the chatbot, after the loading of the session
-     * @returns Permissions by tool (the ones of the session when the server fails)
+     * @returns Permissions by tool (the ones of the session when the server fails) and category of the available tools
+     * (empty when the server fails)
      */
     private static loadUserTools;
-    /** Tools proposed by the assistant: accepted/refused by the permissions of the user, or asked */
+    /**
+     * Tools proposed by the assistant: accepted/refused by the permissions of the user, or asked
+     * @param tools Tool calls of the response
+     * @param data Request of the response
+     * @param hint Text of the response
+     * @returns True when the assistant is called again (all the tools answered by the permissions)
+     */
     private addTools;
     /** Answer of the user to a tool */
     private answerTool;
-    /** Calls the assistant again when all the tools are answered */
+    /**
+     * Calls the assistant again when all the tools are answered
+     * @returns True when called
+     */
     private recallWithTools;
     /** Question of a tool: `[TOOL]`, `[PARAMS]` and optional part `[PARAMS?:...]` */
     private static formatTool;
@@ -5744,32 +5790,25 @@ declare class AIChatBot extends UIWidget<AIChatBotParam> {
     private record;
     /** Speech to text of the audio (base64) in the input */
     private transcribe;
-    /** Default values of the user parameters of the provider (undefined without parameters) */
-    private static defaults;
-    /** Configured providers, provider chosen by the user and its user parameters (loaded once, again after a change of provider) */
-    private static loadProviderParams;
-    /** User parameters of a provider record: JSON field `llmPrvUserParameters` (key: { label, help, default, min, max }) */
-    private static userParameters;
     /**
-     * Definitions of the user parameters of a provider (record of LlmProvider)
-     * @param provider Provider name
-     * @returns Definitions (empty without record or parameter)
+     * Configured providers and provider chosen by the user (loaded once).
+     * The parameters of the model (temperature, top_p...) are set by the configuration (system parameter AI_API_PARAM), not by the user.
      */
-    private static providerDefs;
-    /** Text of a parameter in the language of the user, else in english */
-    private static paramText;
-    /**
-     * Section of the parameters of a provider: a slider by numeric parameter, help, and reset to the default values
-     * @param section Section body
-     * @param defs Definitions of the parameters
-     * @param values Current values
-     */
-    private static paramsSection;
+    private static loadProviders;
     /** Section with its title */
     private static section;
-    /** Settings dialog: provider among the configured ones, parameters of the LLM and permissions of the tools */
+    /** Settings dialog: provider among the configured ones and permissions of the tools */
     private static editParams;
-    /** Saves the provider and its parameters (session) and the permissions of the tools (user) */
+    /**
+     * Block of the permissions of the tools of a category: permission of all its tools (empty when they differ),
+     * and permission of each tool shown by the chevron
+     * @param block Category and text code of the title
+     * @param names Tools of the category
+     * @param tools Permissions of the tools
+     * @returns Block, undefined without tool
+     */
+    private static toolsBlock;
+    /** Saves the provider and the permissions of the tools (user parameters) */
     private static saveParams;
 }
 
@@ -17141,6 +17180,8 @@ interface SplitPart {
     collapsible?: boolean;
     /** The new part is collapsed at creation (with collapsible) */
     collapsed?: boolean;
+    /** The new part can be closed by a close button (removes the split) */
+    closeable?: boolean;
     /** Width of the split container, default 100% ("auto" lets the horizontal scroll to the parent element) */
     splitWidth?: string;
     /** Height of the split container, default 100% ("auto" lets the vertical scroll to the parent element) */
@@ -18048,10 +18089,6 @@ declare class UIViewer {
     /** ZIP viewer, loaded on demand */
     zip?: ZIP;
     /**
-     * Selected tab per view
-     */
-    _viewTab: KeyObject;
-    /**
      * Menu renderer
      */
     readonly menu: Menu;
@@ -18806,6 +18843,106 @@ declare class Feedback {
     getContent(): JQuery<HTMLElement>;
 }
 
+/**
+ * Session expiry timer of the UI: follows the idle time of the server session
+ * (reset by each response of the server) to warn the user before the session expires.
+ * Triggered events on document:
+ * - `ui.session.expiring` with the remaining seconds, when the expiry is near
+ * - `ui.session.extended` when the session is used again after the warning
+ * - `ui.session.timeout` when the idle time is over
+ * @example
+ * $(document).on("ui.session.expiring", (_e, seconds: number) => $console.log(`Session expires in ${seconds}s`));
+ */
+declare class SessionTimer {
+    /** Warning delay, in seconds */
+    static readonly LEAD = 60;
+    /** Safety margin before the server expiry (in seconds). Server resets idle time before browser gets response */
+    static readonly MARGIN = 5;
+    /** Max delay of a browser timer (ms) */
+    private static readonly MAX_DELAY;
+    /** Warning dialog name */
+    private static readonly DIALOG;
+    /** Session idle timeout (ms), 0 when stopped */
+    private timeout;
+    /** Warning delay (ms) */
+    private lead;
+    /** Expiry date (ms) */
+    private deadline;
+    /** Next check */
+    private timer?;
+    /** Expiry warning in progress ? */
+    private expiring;
+    /** Warning dialog */
+    private dlg?;
+    /** Countdown refresh of the warning dialog */
+    private tick?;
+    /** Channel between the browser tabs of the same session */
+    private channel?;
+    /**
+     * The timer is started
+     * @example
+     * if ($ui.sessionTimer.started) $console.log($ui.sessionTimer.getRemaining());
+     */
+    get started(): boolean;
+    /**
+     * Remaining seconds before the session expiry
+     * @returns seconds, 0 when stopped or expired
+     * @example
+     * const s: number = $ui.sessionTimer.getRemaining();
+     */
+    getRemaining(): number;
+    /**
+     * Start the timer, or restart it with a new timeout
+     * @param timeout Session idle timeout in seconds (default: the timeout of the grant)
+     * @returns false when the session does not expire
+     * @example
+     * $ui.sessionTimer.start();
+     */
+    start(timeout?: number): boolean;
+    /**
+     * Stop the timer and close the warning (logout, expired session)
+     * @example
+     * $ui.sessionTimer.stop();
+     */
+    stop(): void;
+    /**
+     * The server has used the session: reset the idle time, and close the warning (also in the other tabs)
+     * @example
+     * $ui.sessionTimer.touch();
+     */
+    touch(): void;
+    /** New expiry date: close the warning and reschedule */
+    private setDeadline;
+    /** Next check: at the warning, then at the expiry */
+    private schedule;
+    /** Warn or expire depending on the remaining time */
+    private check;
+    /** Clear the next check */
+    private clear;
+    /** Warning dialog: stay connected or log out.
+     * Close is forbidden otherwise.
+     */
+    private warn;
+    /** Close the warning dialog */
+    private closeWarning;
+    /** Clear the countdown refresh */
+    private clearTick;
+    /** Stay connected: (keep-alive resets idle time) */
+    private extend;
+    /**
+     * Explicit logout of the user: stop the timer and disconnect the other tabs of the session
+     * @example
+     * $ui.sessionTimer.notifyLogout();
+     */
+    notifyLogout(): void;
+    /** Open the channel of the session tabs */
+    private openChannel;
+    /** Close the channel of the session tabs */
+    private closeChannel;
+    /** Message to the other tabs of the session */
+    private post;
+}
+
 /** Load URL target = same as lov SHC_TARGET to open a shortcut */
 type LoadTarget = 'frame_work' | '_blank' | '_top' | '_popup' | LoadTargetArea;
 /** LoadURL options */
@@ -18855,6 +18992,8 @@ declare class UILoader extends UIUtil {
     private static sessionPrefilter;
     /** Web news (popup and footer ticker) */
     readonly news: WebNews;
+    /** Session expiry timer */
+    readonly sessionTimer: SessionTimer;
     /** Main navigator */
     readonly nav: UINavigator;
     /**
@@ -20085,6 +20224,12 @@ declare class Session extends SessionBase {
      * app.onExpiredSession = () => { window.location.href = "/"; };
      */
     onExpiredSession(): void;
+    /**
+     * Handler when the server has answered a call of the session, by default does nothing.
+     * @example
+     * app.onSessionTouched = () => $console.log("Session used");
+     */
+    onSessionTouched(): void;
     /**
      * JSON message
      * @param level Error level
@@ -24140,6 +24285,8 @@ declare class Grant {
     login: string;
     /** User ID */
     userid: string;
+    /** Session idle timeout in seconds (undefined when session doesn't expire) */
+    sessiontimeout?: number;
     /** Email address */
     email?: string;
     /** First name */
@@ -26749,5 +26896,5 @@ declare function displaySitemap(ctn?: AnyContainer): void;
 
 var Simplicite$1 = Simplicite;
 
-export { $app, $console, $factory, $grant, $nav, $tools, $ui, $view, $widget, A11y, Accordion, AddonBar, Ajax, AppConstants, AsyncFunction, Bam, BarOverflow, Board, Bootstrap5, Breadcrumb, BusinessObject, BusinessProcess, CSSCOLORS, Calculator, Camera, Cards, Carousel, CharCounter, Charts, CircularProgressBar, CodeScanner, ColorPicker, Completion, Context, ContextMenu, Counter, Crosstab, DocUploader, ErrorLevel, EventWebSocket, External, ExternalObject, Factory, Feedback, FieldType, FieldTypeLabels, Firebase, Form, Gateway, Globals, Grant, GridEditor, Guide, ImagePreview, Import, IndexSearch, JQueryExtension, Legacy, List, LoadingToast, MarkdownEditor, MediaSize, Menu, Merge, MessageLevel, NewsWidget, Notepad, OCR, ObjectField, Palettes, PasswordChange, Prefs, ProgressBar, Rendering, ScratchPad, Search, SearchBar, SearchMode, Session, SimpliciteColors, Slider, Social, SocialCompletion, Speech, StarSlider, StatusMetrics, StringExtension, SwitchButton, SyncQueue, Timeline, Timesheet, Toast, Tray, Tree, TreeView, UI, UIAction, UIArea, UIBusinessObject, UIBusinessProcess, UICalendar, UIColor, UIComponent, UIEngine, UIExternalObject, UIField, UIFieldBigDecimal, UIFieldBoolean, UIFieldColor, UIFieldDate, UIFieldDateTime, UIFieldDocument, UIFieldEmail, UIFieldEnum, UIFieldEnumMulti, UIFieldFloat, UIFieldGeoCoords, UIFieldHtml, UIFieldId, UIFieldImage, UIFieldInt, UIFieldLongString, UIFieldNotepad, UIFieldObject, UIFieldPhoneNum, UIFieldRegexp, UIFieldTime, UIFieldUrl, UILoader, UIMap, UINavigator, UIRenderDialog, UIRenderForm, UIRenderList, UIRenderMaker, UIRenderReference, UIRenderUser, UIRenderView, UISplitter, UITray, UIUtil, UIView, UIViewer, UIWidget, UIWorkflow, Updatable, Update, UploadProgress, View, ViewClasses, ViewType, Visibility, WebNews, WebPush, Widget, WidgetClasses, Workflow, ZIP, buildSitemap, Simplicite$1 as default, displaySitemap };
-export type { A11yLevel, A11yOptions, AccordionOptions, AccordionParam, Action, ActionGroup, ActionHandler, ActionHandlers, ActionLevel, ActionSize, ActionType, ActivityFile, ActivityMetadata, ActivityStatus, Addon, AddonBarItem, Agenda, AjaxNamespace, AlertCallback, AlertLevel, AlertParam, AlertType, AnyAddon, AnyContainer, AnyContent, AppConstantsType, Area, AreaParam, Associate, BackendConstants, BamParam, BarOverflowOptions, Bookmark, BookmarkParam, Bookmarks, BreadcrumbParam, Button, CSSColors, CalculatorParam, CalendarParam, CallResponse, Callback, CameraParam, CardsParam, CarouselOptions, CarouselParam, CharCounterParam, ChartClickHandler, ChartParam, CircularProgressBarOptions, CodeScannerParam, ColorPickerHandler, ColorSet, CompletionOptions, CompletionParam, ConfirmRun, ConstraintFunction, Container, ContextMenuParam, ContextMetrics, Contrast, CounterParam, CountersExampleParam, CountersParam, CreateLink, CreateParam, CrosstabAxis, CrosstabAxisType, CrosstabData, CrosstabMetadata, CrosstabMethod, CrosstabNavParam, CrosstabNode, CrosstabParam, Datamap, DevOptions, DialogAction, DialogParam, DocUploaderParam, DocumentDB, DontAskAgainParam, DrawSearchOptions, DropdownItem, EnumItem, EventCloseParam, ExternalData, ExternalMetadata, ExternalParam, FeedbackData, FeedbackParam, FieldAddon, FieldCase, FieldDisplay, FieldFilter, FieldLinkMap, FieldMetrics, FieldNumFormat, FieldOrderNulls, FieldParam, FieldSearch, FieldSearchFixed, FieldValue, Filters, FirebaseMessage, FirebaseRecipients, FirebaseServiceData, FollowLink, Font, FormActions, FormParam, GetParam, GoogleParam, GridEditorJson, GridEditorOptions, GridEditorParam, GuideMetadata, HSV, IconsMetadata, ImagePreviewParam, ImportCSVData, ImportCSVParams, ImportXMLData, ImportXMLParams, IndexMetadata, IndexParam, InlineObject, InlineParam, InputAddon, JQueryHandler, JSVG, Job, JobFunction, KeepAlive, KeyBoolean, KeyBusinessObjectHook, KeyBusinessProcessHook, KeyConstraint, KeyExternalObject, KeyHash, KeyNumber, KeyObject, KeyObjectHook, KeyString, KeyStrings, Link, ListActions, ListEditMode, ListLayout, ListParam, ListRowsActions, ListSearchMode, ListSelection, LoadParam, LoadPart, LoadPartOnload, LoadTarget, LoadTargetArea, LoadingToastParam, LocalLogin, LogViewerParam, MainMenu, MapParam, MapSettings, MarkdownEditorParam, MenuGridOptions, MenuItem, MenuParam, MenuSettings, MergeParam, MergeSaveParam, MessageAny, MessageFromBack, MessageJSON, MessageSaveRows, MessageText, MessagesPerRow, MetaObject, ModuleAjax, MousePos, NavAction, NavFocus, NavHistItem, NavItem, NavParam, NavType, NewTabPosition, News, NewsDisplayOptions, NewsTickerOptions, NotepadParam, NotifyObject, NotifyObjectType, OKLAB, ObjectHookFunction, ObjectMetadata, Palette, PaletteColors, PaletteName, PalettePickerParam, ParentObject, PillboxItem, PillboxParam, Place, Placemap, PlotSerie, Point, Position, PredefSearch, PrefItem, PrefType, Prefixed, PrefsParam, PrintTemplate, ProcessAction, ProcessActionType, ProcessMetadata, ProcessParam, ProgressBarParam, ProgressBarValueOptions, ProgressHandler, ProgressStatus, PromisesParam, RGB, RGBA, Rect, RenderFunction, Resource, RoadRender, RowActions, RowData, RowDataMeta, RowGroupBy, RowGroupByKey, RowItem, RowPartial, RowTree, SaveParam, Scope, ScratchPadParam, SearchAjax, SearchAjaxGroupBy, SearchAjaxList, SearchAjaxMetadata, SearchAjaxPartial, SearchAjaxTree, SearchBarParam, SearchParam, SearchPredefParam, Shortcut, ShortcutKey, ShortcutKeys, ShowViewsMode, SimpliciteInterface, Size, SliderParam, SocialCompletionParam, SocialFollowStatus, SocialParam, SocialPost, SocialShareConfig, SocialShareData, SocialShareProvider, SocialStatus, SocialUser, SpeechRecognitionParam, SpeechSynthesisParam, SplitPart, SplitterOptions, StarSliderParam, StatusCountData, StatusDurationData, StatusMetricsData, StatusMetricsDisplayParam, StatusMetricsInput, StatusMetricsParam, StatusMetricsShow, StatusPieData, StatusTerminalData, SubMenu, SummaryParam, SwitchButtonParam, Tab, Tabs, TargetObject, TempPillbox, TempPillboxes, TemplateEntity, TemplateTarget, Theme, ThemeBase, TimelineLabels, TimelineOptions, TimelineParam, TimesheetData, TimesheetGanttBlock, TimesheetGanttChange, TimesheetGanttData, TimesheetGanttMeta, TimesheetGanttNode, TimesheetGanttParam, TimesheetGanttResult, TimesheetInputs, TimesheetLine, TimesheetMetadata, TimesheetOptions, TimesheetParam, TimesheetPeriod, TimesheetShift, TimesheetTotal, ToastParam, TrackerCallback, TrackerData, TrackerParam, TrackerTask, Transition, TrayActor, TrayCard, TrayColumn, TreeNode, TreeNodeList, TreeParam, UIObjectAction, UIObjectArea, UIObjectField, UIObjectView, UIRenders, UIViewNamespace, UIViewParam, UIWidgetArgs, UIWidgetParam, UpdateFormParam, UpdateParam, UploadProgressParam, UsageUser, UserFilterParam, ViewAddonsOptions, ViewFilter, ViewItem, ViewItemContent, ViewItemContentData, ViewItemType, ViewParam, WebPushData, WidgetItem, WidgetNamespace, WorkAreaOptions, WorkAreaSize, WorkTabContextMenu, WorkTabInfos, WorkTabOptions };
+export { $app, $console, $factory, $grant, $nav, $tools, $ui, $view, $widget, A11y, Accordion, AddonBar, Ajax, AppConstants, AsyncFunction, Bam, BarOverflow, Board, Bootstrap5, Breadcrumb, BusinessObject, BusinessProcess, CSSCOLORS, Calculator, Camera, Cards, Carousel, CharCounter, Charts, CircularProgressBar, CodeScanner, ColorPicker, Completion, Context, ContextMenu, Counter, Crosstab, DocUploader, ErrorLevel, EventWebSocket, External, ExternalObject, Factory, Feedback, FieldType, FieldTypeLabels, Firebase, Form, Gateway, Globals, Grant, GridEditor, Guide, ImagePreview, Import, IndexSearch, JQueryExtension, Legacy, List, LoadingToast, MarkdownEditor, MediaSize, Menu, Merge, MessageLevel, NewsWidget, Notepad, OCR, ObjectField, Palettes, PasswordChange, Prefs, ProgressBar, Rendering, ScratchPad, Search, SearchBar, SearchMode, Session, SessionTimer, SimpliciteColors, Slider, Social, SocialCompletion, Speech, StarSlider, StatusMetrics, StringExtension, SwitchButton, SyncQueue, Timeline, Timesheet, Toast, Tray, Tree, TreeView, UI, UIAction, UIArea, UIBusinessObject, UIBusinessProcess, UICalendar, UIColor, UIComponent, UIEngine, UIExternalObject, UIField, UIFieldBigDecimal, UIFieldBoolean, UIFieldColor, UIFieldDate, UIFieldDateTime, UIFieldDocument, UIFieldEmail, UIFieldEnum, UIFieldEnumMulti, UIFieldFloat, UIFieldGeoCoords, UIFieldHtml, UIFieldId, UIFieldImage, UIFieldInt, UIFieldLongString, UIFieldNotepad, UIFieldObject, UIFieldPhoneNum, UIFieldRegexp, UIFieldTime, UIFieldUrl, UILoader, UIMap, UINavigator, UIRenderDialog, UIRenderForm, UIRenderList, UIRenderMaker, UIRenderReference, UIRenderUser, UIRenderView, UISplitter, UITray, UIUtil, UIView, UIViewer, UIWidget, UIWorkflow, Updatable, Update, UploadProgress, View, ViewClasses, ViewType, Visibility, WebNews, WebPush, Widget, WidgetClasses, Workflow, ZIP, buildSitemap, Simplicite$1 as default, displaySitemap };
+export type { A11yLevel, A11yOptions, AccordionOptions, AccordionParam, Action, ActionGroup, ActionHandler, ActionHandlers, ActionLevel, ActionSize, ActionType, ActivityFile, ActivityMetadata, ActivityStatus, Addon, AddonBarItem, Agenda, AjaxNamespace, AlertCallback, AlertLevel, AlertParam, AlertType, AnyAddon, AnyContainer, AnyContent, AppConstantsType, Area, AreaParam, Associate, BackendConstants, BamParam, BarOverflowOptions, Bookmark, BookmarkParam, Bookmarks, BreadcrumbParam, Button, CSSColors, CalculatorParam, CalendarParam, CallResponse, Callback, CameraParam, CardsParam, CarouselOptions, CarouselParam, CharCounterParam, ChartClickHandler, ChartParam, CircularProgressBarOptions, CodeScannerParam, ColorPickerHandler, ColorSet, CompletionOptions, CompletionParam, ConfirmRun, ConstraintFunction, Container, ContextMenuParam, ContextMetrics, Contrast, CounterParam, CountersExampleParam, CountersParam, CreateLink, CreateParam, CrosstabAxis, CrosstabAxisType, CrosstabData, CrosstabMetadata, CrosstabMethod, CrosstabNavParam, CrosstabNode, CrosstabParam, Datamap, DevOptions, DialogAction, DialogParam, DocUploaderParam, DocumentDB, DontAskAgainParam, DrawSearchOptions, DropdownItem, EnumItem, EventCloseParam, ExternalData, ExternalMetadata, ExternalParam, FeedbackData, FeedbackParam, FieldAddon, FieldCase, FieldDisplay, FieldFilter, FieldLinkMap, FieldMetrics, FieldNumFormat, FieldOrderNulls, FieldParam, FieldSearch, FieldSearchFixed, FieldValue, Filters, FirebaseMessage, FirebaseRecipients, FirebaseServiceData, FollowLink, Font, FormActions, FormParam, GetParam, GoogleParam, GridEditorJson, GridEditorOptions, GridEditorParam, GuideMetadata, HSV, IconsMetadata, ImagePreviewParam, ImportCSVData, ImportCSVParams, ImportXMLData, ImportXMLParams, IndexMetadata, IndexParam, InlineObject, InlineParam, InputAddon, JQueryHandler, JSVG, Job, JobFunction, KeepAlive, KeyBoolean, KeyBusinessObjectHook, KeyBusinessProcessHook, KeyConstraint, KeyExternalObject, KeyHash, KeyNumber, KeyObject, KeyObjectHook, KeyString, KeyStrings, Link, ListActions, ListEditMode, ListLayout, ListParam, ListRowsActions, ListSearchMode, ListSelection, LoadParam, LoadPart, LoadPartOnload, LoadTarget, LoadTargetArea, LoadingToastParam, LocalLogin, LogViewerParam, MainMenu, MapParam, MapSettings, MarkdownEditorParam, MenuGridOptions, MenuItem, MenuParam, MenuSettings, MergeParam, MergeSaveParam, MessageAny, MessageFromBack, MessageJSON, MessageSaveRows, MessageText, MessagesPerRow, MetaObject, ModuleAjax, MousePos, NavAction, NavFocus, NavHistItem, NavItem, NavParam, NavType, NewTabPosition, News, NewsDisplayOptions, NewsTickerOptions, NotepadParam, NotifyObject, NotifyObjectType, OKLAB, ObjectHookFunction, ObjectMetadata, Palette, PaletteColors, PaletteName, PalettePickerParam, ParentObject, PillboxItem, PillboxParam, Place, Placemap, PlotSerie, Point, Position, PredefSearch, PrefItem, PrefType, Prefixed, PrefsParam, PrintTemplate, ProcessAction, ProcessActionType, ProcessMetadata, ProcessParam, ProgressBarParam, ProgressBarValueOptions, ProgressHandler, ProgressStatus, PromisesParam, RGB, RGBA, Rect, RenderFunction, Resource, RoadRender, RowActions, RowData, RowDataMeta, RowGroupBy, RowGroupByKey, RowItem, RowPartial, RowTree, SaveParam, Scope, ScratchPadParam, SearchAjax, SearchAjaxGroupBy, SearchAjaxList, SearchAjaxMetadata, SearchAjaxPartial, SearchAjaxTree, SearchBarParam, SearchParam, SearchPredefParam, Shortcut, ShortcutKey, ShortcutKeys, ShowViewsMode, SimpliciteInterface, Size, SliderParam, SocialCompletionParam, SocialFollowStatus, SocialParam, SocialPost, SocialShareConfig, SocialShareData, SocialShareProvider, SocialStatus, SocialUser, SpeechRecognitionParam, SpeechSynthesisParam, SplitPart, SplitterOptions, StarSliderParam, StatusCountData, StatusDurationData, StatusMetricsData, StatusMetricsDisplayParam, StatusMetricsInput, StatusMetricsParam, StatusMetricsShow, StatusPieData, StatusTerminalData, SubMenu, SummaryParam, SwitchButtonParam, Tab, Tabs, TargetObject, TempPillbox, TempPillboxes, TemplateEntity, TemplateTarget, Theme, ThemeBase, TimelineLabels, TimelineOptions, TimelineParam, TimesheetData, TimesheetGanttBlock, TimesheetGanttChange, TimesheetGanttData, TimesheetGanttMeta, TimesheetGanttNode, TimesheetGanttParam, TimesheetGanttResult, TimesheetInputs, TimesheetLine, TimesheetMetadata, TimesheetOptions, TimesheetParam, TimesheetPeriod, TimesheetShift, TimesheetTotal, ToastParam, TrackerCallback, TrackerData, TrackerParam, TrackerTask, Transition, TrayActor, TrayCard, TrayColumn, TreeNode, TreeNodeList, TreeParam, UIObjectAction, UIObjectArea, UIObjectField, UIObjectView, UIRenders, UIViewNamespace, UIViewParam, UIWidgetArgs, UIWidgetParam, UpdateFormParam, UpdateParam, UploadProgressParam, UsageUser, UserFilterParam, ViewAddonsOptions, ViewFilter, ViewItem, ViewItemContent, ViewItemContentData, ViewItemType, ViewParam, ViewTabs, WebPushData, WidgetItem, WidgetNamespace, WorkAreaOptions, WorkAreaSize, WorkTabContextMenu, WorkTabInfos, WorkTabOptions };

@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "Field",
-  "label": "Field",
-  "userkeylabel": "ftAttrDecimalProgressBar",
-  "icon": "img/system/field",
   "item": {"fld_name": "ftAttrDecimalProgressBar"}
  },
  "tsl_lang": "ENU",

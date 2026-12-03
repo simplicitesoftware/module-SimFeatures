@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "Field",
-  "label": "Field",
-  "userkeylabel": "ftObjInlineDateTime",
-  "icon": "img/system/field",
   "item": {"fld_name": "ftObjInlineDateTime"}
  },
  "tsl_lang": "FRA",

@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "Field",
-  "label": "Field",
-  "userkeylabel": "ftAttrEnumMultiCheckboxVertical",
-  "icon": "img/system/field",
   "item": {"fld_name": "ftAttrEnumMultiCheckboxVertical"}
  },
  "tsl_lang": "FRA",

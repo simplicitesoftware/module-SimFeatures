@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "Field",
-  "label": "Field",
-  "userkeylabel": "ftAttrInteger",
-  "icon": "img/system/field",
   "item": {"fld_name": "ftAttrInteger"}
  },
  "tsl_lang": "FRA",

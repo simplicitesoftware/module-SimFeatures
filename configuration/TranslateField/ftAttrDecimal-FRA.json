@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "Field",
-  "label": "Field",
-  "userkeylabel": "ftAttrDecimal",
-  "icon": "img/system/field",
   "item": {"fld_name": "ftAttrDecimal"}
  },
  "tsl_lang": "FRA",

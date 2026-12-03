@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "Field",
-  "label": "Field",
-  "userkeylabel": "ftTgoStatus",
-  "icon": "img/system/field",
   "item": {"fld_name": "ftTgoStatus"}
  },
  "tsl_lang": "ENU",

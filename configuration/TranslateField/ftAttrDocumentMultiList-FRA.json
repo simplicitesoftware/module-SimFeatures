@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "Field",
-  "label": "Field",
-  "userkeylabel": "ftAttrDocumentMultiList",
-  "icon": "img/system/field",
   "item": {"fld_name": "ftAttrDocumentMultiList"}
  },
  "tsl_lang": "FRA",

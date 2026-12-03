@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "Field",
-  "label": "Field",
-  "userkeylabel": "ftSchCoordinates",
-  "icon": "img/system/field",
   "item": {"fld_name": "ftSchCoordinates"}
  },
  "tsl_lang": "FRA",

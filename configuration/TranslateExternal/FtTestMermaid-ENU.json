@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "ObjectExternal",
-  "label": "External object",
-  "userkeylabel": "FtTestMermaid",
-  "icon": "img/system/external_object",
   "item": {"obe_name": "FtTestMermaid"}
  },
  "tsl_lang": "ENU",

@@ -2,9 +2,6 @@
  "gde_name": "Create element",
  "gde_target": {
   "object": "ObjectInternal",
-  "label": "Business object",
-  "userkeylabel": "FtGuidedObject",
-  "icon": "img/system/business_object",
   "item": {"obo_name": "FtGuidedObject"}
  },
  "gde_order": null,

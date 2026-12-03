@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "Field",
-  "label": "Field",
-  "userkeylabel": "ftAttrDateTimeToMonth",
-  "icon": "img/system/field",
   "item": {"fld_name": "ftAttrDateTimeToMonth"}
  },
  "tsl_lang": "ENU",

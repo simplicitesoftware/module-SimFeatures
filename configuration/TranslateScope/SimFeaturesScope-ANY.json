@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "Scope",
-  "label": "Scope",
-  "userkeylabel": "SimFeaturesScope",
-  "icon": "scope",
   "item": {"sco_name": "SimFeaturesScope"}
  },
  "tsl_lang": "ANY",

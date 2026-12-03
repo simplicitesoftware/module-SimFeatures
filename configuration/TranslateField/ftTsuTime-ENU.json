@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "Field",
-  "label": "Field",
-  "userkeylabel": "ftTsuTime",
-  "icon": "img/system/field",
   "item": {"fld_name": "ftTsuTime"}
  },
  "tsl_lang": "ENU",

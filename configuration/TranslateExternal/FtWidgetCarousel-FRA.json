@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "ObjectExternal",
-  "label": "External object",
-  "userkeylabel": "FtWidgetCarousel",
-  "icon": "img/system/external_object",
   "item": {"obe_name": "FtWidgetCarousel"}
  },
  "tsl_lang": "FRA",

@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "Action",
-  "label": "Action",
-  "userkeylabel": "FtCustomAssociate",
-  "icon": "img/system/action_btn",
   "item": {"act_name": "FtCustomAssociate"}
  },
  "tsl_lang": "ENU",

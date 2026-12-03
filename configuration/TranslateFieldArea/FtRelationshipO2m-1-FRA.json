@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "ObjectFieldArea",
-  "label": "Field area",
-  "userkeylabel": "FtRelationshipO2m-1",
-  "icon": "img/system/field_area",
   "item": {"ofa_name": "FtRelationshipO2m-1"}
  },
  "tsl_lang": "FRA",

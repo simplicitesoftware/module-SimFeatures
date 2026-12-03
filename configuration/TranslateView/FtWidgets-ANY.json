@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "View",
-  "label": "View",
-  "userkeylabel": "FtWidgets",
-  "icon": "img/system/view",
   "item": {"viw_name": "FtWidgets"}
  },
  "tsl_lang": "ANY",

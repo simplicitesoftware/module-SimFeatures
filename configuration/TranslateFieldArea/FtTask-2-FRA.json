@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "ObjectFieldArea",
-  "label": "Field area",
-  "userkeylabel": "FtTask-2",
-  "icon": "img/system/field_area",
   "item": {"ofa_name": "FtTask-2"}
  },
  "tsl_lang": "FRA",

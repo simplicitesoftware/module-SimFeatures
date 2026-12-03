@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "Field",
-  "label": "Field",
-  "userkeylabel": "ftAttrSignaturePad",
-  "icon": "img/system/field",
   "item": {"fld_name": "ftAttrSignaturePad"}
  },
  "tsl_lang": "FRA",

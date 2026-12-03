@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "Field",
-  "label": "Field",
-  "userkeylabel": "ftNtfCode",
-  "icon": "img/system/field",
   "item": {"fld_name": "ftNtfCode"}
  },
  "tsl_lang": "ENU",

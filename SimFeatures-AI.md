@@ -704,6 +704,10 @@ referenced:
 LANG:
   ENU: English language
   FRA: French language
+  ESP: Spanish language
+  GER: German language
+  ITA: Italian language
+  POR: Portuguese language
 
 USER_STATUS:
   0: Inactive

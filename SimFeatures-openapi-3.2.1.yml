@@ -661,8 +661,12 @@ components:
           type: string
           maxLength: 3
           enum:
-          - ENU
           - FRA
+          - ENU
+          - ESP
+          - GER
+          - ITA
+          - POR
         row_id:
           description: Unique technical row ID
           type: string
@@ -4651,8 +4655,12 @@ paths:
       - schema:
           type: string
           enum:
-          - ENU
           - FRA
+          - ENU
+          - ESP
+          - GER
+          - ITA
+          - POR
         in: query
         name: usr_lang
         description: Search filter for Language

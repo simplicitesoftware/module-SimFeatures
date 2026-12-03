@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "Field",
-  "label": "Field",
-  "userkeylabel": "ftAttrColor",
-  "icon": "img/system/field",
   "item": {"fld_name": "ftAttrColor"}
  },
  "tsl_lang": "ENU",

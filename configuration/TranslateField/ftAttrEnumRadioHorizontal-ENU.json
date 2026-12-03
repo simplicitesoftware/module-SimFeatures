@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "Field",
-  "label": "Field",
-  "userkeylabel": "ftAttrEnumRadioHorizontal",
-  "icon": "img/system/field",
   "item": {"fld_name": "ftAttrEnumRadioHorizontal"}
  },
  "tsl_lang": "ENU",

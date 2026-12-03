@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "ObjectExternal",
-  "label": "External object",
-  "userkeylabel": "FtWidgetCards",
-  "icon": "img/system/external_object",
   "item": {"obe_name": "FtWidgetCards"}
  },
  "tsl_lang": "FRA",

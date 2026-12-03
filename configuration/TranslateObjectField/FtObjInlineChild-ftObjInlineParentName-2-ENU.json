@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "ObjectFieldSystem",
-  "label": "Object field",
-  "userkeylabel": "FtObjInlineChild ftObjInlineParentName 2",
-  "icon": "img/system/object_field",
   "item": {
    "obf_object_id__obo_name": "FtObjInlineChild",
    "obf_field_id__fld_name": "ftObjInlineParentName",

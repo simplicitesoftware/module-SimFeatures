@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "Field",
-  "label": "Field",
-  "userkeylabel": "ftTsuWorkload",
-  "icon": "img/system/field",
   "item": {"fld_name": "ftTsuWorkload"}
  },
  "tsl_lang": "ENU",

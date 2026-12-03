@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "Field",
-  "label": "Field",
-  "userkeylabel": "ftAttrLongTextMarkdown",
-  "icon": "img/system/field",
   "item": {"fld_name": "ftAttrLongTextMarkdown"}
  },
  "tsl_lang": "FRA",

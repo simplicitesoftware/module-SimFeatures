@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "ObjectInternal",
-  "label": "Business object",
-  "userkeylabel": "FtM2m",
-  "icon": "img/system/business_object",
   "item": {"obo_name": "FtM2m"}
  },
  "tsl_lang": "ANY",

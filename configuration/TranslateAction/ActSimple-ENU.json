@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "Action",
-  "label": "Action",
-  "userkeylabel": "ActSimple",
-  "icon": "img/system/action_btn",
   "item": {"act_name": "ActSimple"}
  },
  "tsl_lang": "ENU",

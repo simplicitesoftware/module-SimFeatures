@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "View",
-  "label": "View",
-  "userkeylabel": "SimFeaturesScope",
-  "icon": "img/system/view",
   "item": {"viw_name": "SimFeaturesScope"}
  },
  "tsl_lang": "ANY",

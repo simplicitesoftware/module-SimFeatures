@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "Field",
-  "label": "Field",
-  "userkeylabel": "ftActMultiDocs",
-  "icon": "img/system/field",
   "item": {"fld_name": "ftActMultiDocs"}
  },
  "tsl_lang": "ENU",

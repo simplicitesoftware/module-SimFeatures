@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "ObjectInternal",
-  "label": "Business object",
-  "userkeylabel": "FtAttributes",
-  "icon": "img/system/business_object",
   "item": {"obo_name": "FtAttributes"}
  },
  "tsl_lang": "ENU",

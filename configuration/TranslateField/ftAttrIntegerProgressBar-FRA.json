@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "Field",
-  "label": "Field",
-  "userkeylabel": "ftAttrIntegerProgressBar",
-  "icon": "img/system/field",
   "item": {"fld_name": "ftAttrIntegerProgressBar"}
  },
  "tsl_lang": "FRA",

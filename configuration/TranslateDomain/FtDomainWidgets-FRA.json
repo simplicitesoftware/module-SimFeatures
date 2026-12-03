@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "Domain",
-  "label": "Domain",
-  "userkeylabel": "FtDomainWidgets",
-  "icon": "img/system/domain",
   "item": {"obd_name": "FtDomainWidgets"}
  },
  "tsl_lang": "FRA",

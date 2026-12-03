@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "Field",
-  "label": "Field",
-  "userkeylabel": "ftPubCode",
-  "icon": "img/system/field",
   "item": {"fld_name": "ftPubCode"}
  },
  "tsl_lang": "FRA",

@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "Action",
-  "label": "Action",
-  "userkeylabel": "ActConfirmFields",
-  "icon": "img/system/action_btn",
   "item": {"act_name": "ActConfirmFields"}
  },
  "tsl_lang": "ENU",

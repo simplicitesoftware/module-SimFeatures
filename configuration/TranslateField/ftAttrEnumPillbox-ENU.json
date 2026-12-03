@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "Field",
-  "label": "Field",
-  "userkeylabel": "ftAttrEnumPillbox",
-  "icon": "img/system/field",
   "item": {"fld_name": "ftAttrEnumPillbox"}
  },
  "tsl_lang": "ENU",

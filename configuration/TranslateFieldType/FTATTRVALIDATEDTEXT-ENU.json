@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "FieldType",
-  "label": "Field type",
-  "userkeylabel": "FTATTRVALIDATEDTEXT",
-  "icon": "img/system/field_type",
   "item": {"flt_code": "FTATTRVALIDATEDTEXT"}
  },
  "tsl_lang": "ENU",

@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "Field",
-  "label": "Field",
-  "userkeylabel": "ftAttrDecimalCalculator",
-  "icon": "img/system/field",
   "item": {"fld_name": "ftAttrDecimalCalculator"}
  },
  "tsl_lang": "ENU",

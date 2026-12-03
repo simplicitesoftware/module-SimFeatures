@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "Field",
-  "label": "Field",
-  "userkeylabel": "ftTsuTskId",
-  "icon": "img/system/field",
   "item": {"fld_name": "ftTsuTskId"}
  },
  "tsl_lang": "FRA",

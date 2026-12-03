@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "Field",
-  "label": "Field",
-  "userkeylabel": "ftObjInlineChildParentId",
-  "icon": "img/system/field",
   "item": {"fld_name": "ftObjInlineChildParentId"}
  },
  "tsl_lang": "ENU",

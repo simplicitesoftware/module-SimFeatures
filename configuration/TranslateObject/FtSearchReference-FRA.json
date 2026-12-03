@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "ObjectInternal",
-  "label": "Business object",
-  "userkeylabel": "FtSearchReference",
-  "icon": "img/system/business_object",
   "item": {"obo_name": "FtSearchReference"}
  },
  "tsl_lang": "FRA",

@@ -2,9 +2,6 @@
  "prm_group_id__grp_name": "FT_ADMIN",
  "prm_object": {
   "object": "Crosstab",
-  "label": "Pivot table",
-  "userkeylabel": "FtAttributesPivot",
-  "icon": "img/system/pivot_table",
   "item": {"ctb_name": "FtAttributesPivot"}
  },
  "prm_perm": true,

@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "Action",
-  "label": "Action",
-  "userkeylabel": "FT_ACT_STATE-B-A",
-  "icon": "img/system/action_btn",
   "item": {"act_name": "FT_ACT_STATE-B-A"}
  },
  "tsl_lang": "FRA",

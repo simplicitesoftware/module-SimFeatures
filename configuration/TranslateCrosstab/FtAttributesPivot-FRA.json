@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "Crosstab",
-  "label": "Pivot table",
-  "userkeylabel": "FtAttributesPivot",
-  "icon": "img/system/pivot_table",
   "item": {"ctb_name": "FtAttributesPivot"}
  },
  "tsl_lang": "FRA",

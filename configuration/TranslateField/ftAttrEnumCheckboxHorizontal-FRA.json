@@ -1,9 +1,6 @@
 {
  "tsl_object": {
   "object": "Field",
-  "label": "Field",
-  "userkeylabel": "ftAttrEnumCheckboxHorizontal",
-  "icon": "img/system/field",
   "item": {"fld_name": "ftAttrEnumCheckboxHorizontal"}
  },
  "tsl_lang": "FRA",
