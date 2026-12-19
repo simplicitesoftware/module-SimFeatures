@@ -11,7 +11,7 @@
 `SimFeatures` module definition
 ===============================
 
-_Generated on 2026-12-19 22:33:37 by `designer`: technical details shown, constraints and hooks documented (development mode)._
+_Generated on 2026-12-19 22:40:36 by `designer`: technical details shown, constraints and hooks documented (development mode)._
 
 Contents
 --------
