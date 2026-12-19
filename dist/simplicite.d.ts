@@ -658,7 +658,16 @@ interface SocialParam {
 declare class Social {
     private _socialPage;
     private _socialActivity;
-    private _socialLevel;
+    private _auditLevels;
+    private _focusPost;
+    private _focusAudit;
+    /**
+     * Level filter of the audit posts (checked filters)
+     * @return comma-separated codes of the checked filters (I, W, E, C), "-" when none is checked (no post)
+     * @example
+     * $app.social({ audit: true, page: 0, level: $view.social.auditFilter() }).then(r => $console.log(r.list));
+     */
+    auditFilter(): string;
     /**
      * Display the social posts
      * @param ctn container
@@ -686,6 +695,12 @@ declare class Social {
      * @param cbk optional callback
      */
     follow(p?: SocialParam, cbk?: Callback): Window & typeof globalThis;
+    /**
+     * Set the posts counter of the social button (badge + accessible name)
+     * @param btn Social button
+     * @param count Number of posts
+     */
+    setButtonCount(btn: JQuery, count?: number): void;
     /**
      * Build a share button
      * @param config see SOCIAL_SHARE parameter
@@ -4977,6 +4992,11 @@ declare class UIField extends UIComponent<UIObjectField, FieldParam, FormParam |
         searchbyfocus?: boolean;
     }): JQuery;
     /**
+     * Empty option "no filter" of a search select
+     * @param label field label
+     */
+    protected static noFilterOption(label: string): JQuery;
+    /**
      * Draw the input of field search
      * @returns Single input or complex <code>\{ prefix, input, addons \}</code> or array <code>[\{ prefix, input, addons \}...]</code>
      */
@@ -5606,9 +5626,13 @@ interface AIChatBotParam extends UIWidgetParam {
     takePicture?: boolean;
     /** Button to dictate the message, when the speech recognition is configured (default true) */
     speech?: boolean;
+    /** Header with the title of the conversation and the list of the conversations of the user (default true) */
+    conversations?: boolean;
+    /** Text code chatbot not available */
+    unavailable?: string;
 }
 /**
- * AI chatbot: conversation with the assistant of the MCP client (`AiMcpClientApi`),
+ * AI chatbot: conversation with the assistant of the MCP client (`AIMcpClientApi`),
  * with images, dictation, tools accepted by the user, choice of the provider and permissions of the tools.
  * Each instance has its own conversation (several chatbots in the multi work-areas mode).
  * @example
@@ -5617,17 +5641,35 @@ interface AIChatBotParam extends UIWidgetParam {
  */
 declare class AIChatBot extends UIWidget<AIChatBotParam> {
     /** External object of the API */
-    static readonly API = "AiMcpClientApi";
+    static readonly API = "AIMcpClientApi";
     private static provider?;
     /** Configured providers { provider, model } */
     private static providers?;
     private static speechSupported?;
-    /** Conversation ID (parameter `conversation`, default a new random ID) */
-    readonly conversation: string;
+    /** Skills of the user (loaded once, loadSkills) */
+    private static skills?;
+    /** Field of a form that last had the focus out of the chatbots (see trackFocus) */
+    private static lastField?;
+    /** Focus followed (see trackFocus) */
+    private static focusTracked;
+    /** ID of the current conversation, see `conversation` */
+    private conversationId;
+    /** Title of the current conversation, none for a new one */
+    private conversationTitle?;
+    /** Conversation of the list in the tab sequence (one tab stop for the list, arrow keys between the conversations) */
+    private rovingId?;
+    /** Last loaded page of the list of the conversations, and whether there is a next one */
+    private page;
+    /** Data disclaimer closed by the user */
+    private disclaimerClosed;
+    /** Chatbot disabled: call of the assistant, compaction or opening of a conversation */
+    private busy;
     /** Tools of the last response waiting for the answer of the user */
     private tools;
     /** Abort of the current call of the assistant (see stop) */
     private abort?;
+    /** ID of the current call of the assistant, sent to the server to stop this call only */
+    private callId?;
     /** Tokens of the conversation at the last response (context sent and answer), unknown after a compaction */
     private context?;
     /** Tokens of the last response: input, read from the cache and output */
@@ -5640,16 +5682,36 @@ declare class AIChatBot extends UIWidget<AIChatBotParam> {
      * @param args Parameters of the chatbot with the optional instance name and caller container
      */
     constructor(...args: UIWidgetArgs<AIChatBotParam>);
+    /** ID of the current conversation (parameter `conversation`, default a new random ID), changed by the list of the conversations */
+    get conversation(): string;
     /**
      * Calls the API
      * @param data JSON data with the request type `reqType`
-     * @param signal Optional signal to abort the request (the server ends its processing)
+     * @param signal Optional signal to abort the request (only the browser request: the server is told by the `stop` request type)
      * @returns promise of the JSON response, undefined when the response is not JSON or the request is aborted
      */
     static callApi<T = KeyObject>(data: {
         reqType?: string;
         [key: string]: unknown;
     }, signal?: AbortSignal): Promise<T | undefined>;
+    /**
+     * Availability of the chatbot given by the server: AI settings, MCP server feature and data disclaimer
+     * @returns The data `disclaimer` when available, else the text code `unavailable` of the reason
+     */
+    static settings(): Promise<Pick<AIChatBotParam, "disclaimer" | "unavailable">>;
+    /**
+     * Chatbot not available: displayed again when AI settings are saved,
+     * available or with the new reason
+     */
+    private watchSettings;
+    /** Header: button of the list of the conversations and title of the conversation */
+    private get header();
+    /** New conversation button and list of the conversations, next to the messages (above them when the chatbot is narrow) */
+    private get sidebar();
+    /** List of the conversations */
+    private get list();
+    /** Messages, context and input */
+    private get container();
     /** Messages area */
     private get messages();
     /** Input area */
@@ -5664,6 +5726,10 @@ declare class AIChatBot extends UIWidget<AIChatBotParam> {
     private get inputBar();
     /** Option buttons next to the "+" button */
     private get options();
+    /** List of the skills above the message input */
+    private get skillList();
+    /** Popup of the label of the active skill, next to the list */
+    private get skillTip();
     /** Icon button `btn-icon` `data-action=ai-<name>` */
     private iconButton;
     /**
@@ -5671,6 +5737,96 @@ declare class AIChatBot extends UIWidget<AIChatBotParam> {
      * @returns The chatbot element `.ai-chatbot`
      */
     protected draw(): JQuery<HTMLElement>;
+    /**
+     * Panel displayed when chatbot not available, above chat
+     * (config button if no AI settings, explanation when MCP not active)
+     * @param code Text code of the reason
+     */
+    private static unavailablePanel;
+    /** Start of a conversation: data disclaimer and welcome message */
+    private start;
+    /**
+     * New conversation button above the list of the conversations: the next page is loaded at the end of the scroll.
+     * Keyboard: one tab stop for the list (see rove), arrow keys, Home and End between the conversations,
+     * Escape and focus out close the list displayed above a narrow chatbot.
+     */
+    private drawSidebar;
+    /** List displayed above the messages of a narrow chatbot (see --ai-chatbot-overlay in 200-widgets.less) */
+    private isOverlay;
+    /** Conversation ID of a row of the list */
+    private static rowId;
+    /**
+     * Puts a conversation of the list in the tab sequence, the other ones are reached with the arrow keys
+     * @param id Conversation ID (default the previous one, else the current conversation, else the first one)
+     * @returns Row of the conversation
+     */
+    private rove;
+    /**
+     * Focus on a conversation of the list
+     * @param row Row
+     * @param col Index of the button in the row (open, rename, delete), the first enabled one when disabled
+     */
+    private focusRow;
+    /** Arrow keys, Home and End between the conversations of the list, in the same column */
+    private listKey;
+    /**
+     * Shows or hides the list of the conversations
+     * @param open Shown (default: toggled)
+     */
+    private toggleSidebar;
+    /**
+     * Click on the page while the list of the conversations is open: closed by a click out of the list,
+     * except on its button (toggle) and in a dialog or a tooltip (rename or delete a conversation of the list)
+     * @param e Pointer down event on the document
+     * @param ns Namespace of the event handler, removed when the list is closed or the chatbot removed
+     */
+    private outsideClick;
+    /**
+     * Focus on the message input
+     * @example
+     * // Chatbot displayed with the focus on its input
+     * $ui.displayAIChatBot(ctn, {}, bot => bot.focus());
+     */
+    focus(): void;
+    /** Hides the list displayed above a narrow chatbot, once a conversation is chosen */
+    private leaveSidebar;
+    /**
+     * Loads a page of the list of the conversations
+     * @param number Page number, the first one replaces the list
+     */
+    private loadConversations;
+    /** Title of a conversation to display: the first message is only an image when there is no title */
+    private static titleOf;
+    /** Conversation of the list: title and date to open it, buttons to rename and delete it */
+    private conversationItem;
+    /** Title of the header, current conversation of the list and buttons disabled while the chatbot is busy */
+    private refreshConversations;
+    /** Changes the current conversation: messages and state of the previous one removed */
+    private setConversation;
+    /**
+     * Starts a new conversation, stored with its first message
+     * (ignored during a call of the assistant)
+     * @example
+     * // Chatbot without the list of the conversations, with its own button to start a new one
+     * $ui.displayAIChatBot(ctn, { conversations: false }, bot => {
+     * 	ctn.prepend($tools.button({ name: "myNewChat", label: "New chat", click: () => bot.newConversation() }));
+     * });
+     */
+    newConversation(): void;
+    /** Opens a conversation of the list */
+    private openConversation;
+    /** Displays a stored message */
+    private storedMessage;
+    /**
+     * Tool calls of a reopened conversation waiting for the answer of the user (last message): asked again,
+     * the assistant is called once all of them are answered (the tools always allowed are asked too, not run at the opening)
+     * @param messages Stored messages
+     */
+    private resumeTools;
+    /** Changes the title of a conversation of the list */
+    private renameConversation;
+    /** Deletes a conversation of the list after confirmation, a new one is started in place of the current one */
+    private deleteConversation;
     /**
      * Shows or hides the options next to the "+" button
      * @param open Shown (default: toggled)
@@ -5712,6 +5868,40 @@ declare class AIChatBot extends UIWidget<AIChatBotParam> {
     private history;
     /** Sends the message and the image of the input */
     send(): void;
+    /**
+     * Pages displayed next to the chatbot, sent with the message so that the assistant knows what the user is looking at:
+     * current item of each visible navigation that does not contain the chatbot (work areas, dialogs),
+     * or of the main navigation when the chatbot is displayed out of the work area
+     */
+    private displayedPages;
+    /**
+     * Object instance of the list of a displayed page: its state (filters, sort) stays on the server, which reads it
+     * @param ctn Container of the navigation of the page
+     * @param object Object name of the list
+     * @returns Instance name, undefined without list
+     */
+    private static listInstance;
+    /**
+     * State of the form of a displayed page, so that the assistant can explain what blocks the user:
+     * changed fields not saved yet with their value, messages displayed (errors after a save, checks of the fields)
+     * and field that last had the focus
+     * @param ctn Container of the navigation of the page
+     * @param object Object name of the form
+     * @param rowId Row ID of the form
+     * @returns State of the form, undefined without form or with nothing to send
+     */
+    private static formState;
+    /** Text of a field value sent to the assistant, shortened: none for a document or an object */
+    private static valueText;
+    /**
+     * Follows the focus out of the chatbots, once for all of them: field of a form that last had the focus
+     * (the focus is in the chatbot when the message is sent)
+     */
+    private static trackFocus;
+    /** User message with its optional image (data URL) */
+    private userMessage;
+    /** Message of an answer stopped by the user */
+    private static stoppedMessage;
     /** Calls the assistant, abortable by the stop button */
     private call;
     /**
@@ -5750,8 +5940,6 @@ declare class AIChatBot extends UIWidget<AIChatBotParam> {
      * @param auto Done after an answer near the context window of the model
      */
     private compactConversation;
-    /** Text without HTML */
-    private static escape;
     /** Answer in the last bot message, or below the last tools after a tools answer */
     private answer;
     /** Permissions of the tools of the user loaded with the session (MCP_TOOLS), empty when invalid */
@@ -5768,11 +5956,27 @@ declare class AIChatBot extends UIWidget<AIChatBotParam> {
      * @param tools Tool calls of the response
      * @param data Request of the response
      * @param hint Text of the response
+     * @param resumed Calls of a reopened conversation: the tools always allowed are asked too (not run at the opening)
      * @returns True when the assistant is called again (all the tools answered by the permissions)
      */
     private addTools;
     /** Answer of the user to a tool */
     private answerTool;
+    /**
+     * Bar of a tool call: tool and its arguments (answer added by the caller)
+     * @param tool Tool call
+     */
+    private static toolBar;
+    /**
+     * Answer of the user to a tool call
+     * @param answer Accepted, refused or unanswered (another message sent instead)
+     */
+    private static toolState;
+    /**
+     * Notice of a compaction in the messages: the assistant continues from a summary of the previous messages
+     * @param auto Done after an answer near the context window of the model
+     */
+    private static compactionNotice;
     /**
      * Calls the assistant again when all the tools are answered
      * @returns True when called
@@ -5780,6 +5984,60 @@ declare class AIChatBot extends UIWidget<AIChatBotParam> {
     private recallWithTools;
     /** Question of a tool: `[TOOL]`, `[PARAMS]` and optional part `[PARAMS?:...]` */
     private static formatTool;
+    /** Skills of the user (loaded once) */
+    private static loadSkills;
+    /**
+     * Skills chosen in a message: its "/name" of known skills (at the start or after a space), once each
+     * @param text Message
+     * @returns Names of the skills
+     */
+    private static chosenSkills;
+    /** Text without case nor accents, for the search of the skills */
+    private static fold;
+    /**
+     * Skills matching a search, those whose name starts with it first
+     * @param query Searched text in the name or the label (default all the skills)
+     */
+    private static findSkills;
+    /**
+     * "/" being typed before the cursor: at the start of the message or after a space
+     * @returns Start of the "/" in the message and the text typed after it, null when no "/" is being typed
+     */
+    private slashToken;
+    /** Completion of the "/" typed before the cursor: list of the matching skills, closed when none */
+    private completeSkill;
+    /**
+     * Shows the list of the skills, the first one active
+     * @param skills Skills of the list
+     */
+    private openSkills;
+    /**
+     * Skills button of the options: shows all the skills, the focus in the input to choose one with the keyboard
+     * (inserted at the cursor), or hides them
+     */
+    private toggleSkills;
+    /** Hides the list of the skills */
+    private closeSkills;
+    /**
+     * Active skill of the list (keyboard or mouse)
+     * @param item Item of the skill
+     */
+    private activeSkill;
+    /**
+     * Popup of the label next to the list, at the height of the active skill (kept along the list when the skill is scrolled out),
+     * in the remaining width of the input area
+     */
+    private placeSkillTip;
+    /**
+     * Keys of the input while the list of the skills is shown: arrows move, Enter or Tab inserts, Escape closes
+     * @returns true when the key is used by the list
+     */
+    private skillKey;
+    /**
+     * Inserts "/name " in the message: in place of the "/" being typed, else at the cursor
+     * @param skill Chosen skill
+     */
+    private insertSkill;
     /** Speech recognition configured (asked once) */
     private static isSpeechSupported;
     /** Microphone button: starts the recording, or stops it during the recording */
@@ -6043,10 +6301,11 @@ declare class UIRenderView {
      */
     displayTray(ctn: AnyContainer, obj: string | BusinessObject, field?: string, options?: KeyObject, cbk?: Callback): void;
     /**
-     * AI chatbot of the MCP client (needs the AI settings and the `mcp_server` feature, warning otherwise)
+     * AI chatbot of the MCP client (needs the AI settings and the `mcp_server` feature, shown disabled with the reason otherwise)
      * @param ctn Container
      * @param params Optional parameters: `specialisation` of the assistant, data `disclaimer` (default the one of the settings),
-     * `conversation` ID, option buttons `addImage`, `takePicture` and `speech` (visible by default)
+     * `conversation` ID, option buttons `addImage`, `takePicture` and `speech`, list of the `conversations` of the user (visible by default),
+     * `unavailable` text code of the reason why the chatbot is disabled (default the one of the settings)
      * @param cbk Optional callback with the chatbot
      * @example
      * // Chatbot specialized in the sales, without camera
@@ -6865,7 +7124,7 @@ declare class Bootstrap5 {
      */
     progressBar(name: AnyContent, p?: number, style?: string | null, ctn?: Container, text?: string): JQuery<HTMLElement>;
     /**
-     * Hack to make a drop-down inside responsive table visible
+     * Hack to make a drop-down inside responsive table visible / modal body / ".dropdown-fixed" container
      */
     dropdownVisible(p: JQuery, eventOpen?: string, eventClose?: string): {
         /** Handler to call when the drop-down opens */
@@ -7691,6 +7950,8 @@ declare class Speech {
     SpeechRecognition: any;
     voice?: SpeechSynthesisVoice;
     readonly VOICES: KeyObject;
+    /** Language tags: languages known without the user ISO code, regions other than the likely one (pt-BR, en-US), nb for NOR */
+    readonly TAGS: KeyString;
     constructor();
     /**
      * Get language ISO
@@ -9031,7 +9292,7 @@ interface SliderParam extends UIWidgetParam {
     oninput?: JQueryHandler;
     /** Disabled */
     disabled?: boolean;
-    /** Read-only: focusable, exposed as `aria-readonly`, every change blocked (ignored if `disabled`) */
+    /** Visual gauge with value in a readonly text field*/
     readonly?: boolean;
     /** Round or square */
     round?: boolean;
@@ -9039,7 +9300,7 @@ interface SliderParam extends UIWidgetParam {
     thin?: boolean;
 }
 /**
- * Slider: range input with an optional displayed value, read-only mode (focusable but not changeable).
+ * Slider: range input with an optional displayed value, read-only mode (gauge + readonly text field).
  * @example
  * const s: Slider = new $widget.Slider({ id: "myLevel", name: "myLevel", min: 0, max: 100, step: 5, value: 50, showValue: true, ctn });
  * s.render();
@@ -9052,6 +9313,11 @@ declare class Slider extends UIWidget<SliderParam> {
      * @returns The slider element <code>div.slider</code>
      */
     protected draw(): JQuery<HTMLElement>;
+    /**
+     * Read-only slider (label targets readonly text field with value, the gauge is only visual)
+     * @returns The slider element <code>div.slider</code>
+     */
+    private drawReadonly;
 }
 
 /** Parameters of a star slider (see `$widget.StarSlider`) */
@@ -11732,20 +11998,6 @@ declare global {
 }
 
 /**
- * API tester
- * @class
- */
-declare class APITester {
-    apiTestReady(): void;
-    apiTestCall(logout?: boolean): void;
-    apiTestData(): void;
-    apiMethod(): void;
-    apiOption(opt: string, b: number): void;
-    apiTestURL(): void;
-    apiTestFilter(): void;
-}
-
-/**
  * Print preview / split large images
  * @class
  */
@@ -11812,6 +12064,7 @@ type DiagramModelerTemplate = {
     canAttachContainer?: boolean;
     canUseTree?: boolean;
     canUseShape?: boolean;
+    readonly?: boolean;
     script?: string;
     canInsertNode?: (template: DiagramNodeTemplate) => boolean;
     canCreateNode?: (template: DiagramNodeTemplate) => boolean;
@@ -14408,6 +14661,7 @@ declare class DiagramDesktop {
      * @function
      */
     magnetism(node?: JQuery): void;
+    private blockChanges;
     private keydown;
     /**
      * Change desktop zoom
@@ -14726,6 +14980,850 @@ interface diagram {
 }
 declare const Diagram: diagram;
 
+/**
+ * Client side monitoring
+ * @class
+ */
+declare class MonitorClient {
+    private static inst;
+    static open(p?: {
+        docked?: boolean;
+        tabIndex?: number;
+    }, cbk?: Callback): void;
+    private body;
+    private chart?;
+    private div;
+    private tabIndex;
+    private timer0?;
+    private topType;
+    private selTime?;
+    private heapChart0?;
+    private timeChart0?;
+    constructor();
+    /**
+     * Close monitoring
+     * @function
+     */
+    close(): void;
+    /**
+     * Attach to main page
+     * @function
+     */
+    attach(): void;
+    private timer;
+    private heapChart;
+    private memory;
+    private toTimeMs;
+    private timeChart;
+    private stepsChart;
+    private stats;
+    /**
+     * Displays the monitoring
+     * @param {Object} p Options
+     * @param {boolean} p.docked dock monitoring on bottom
+     * @param {number}  p.tabIndex tab to focus
+     * @param {function} cbk Optional callback
+     * @function
+     */
+    display(p?: {
+        docked?: boolean;
+        tabIndex?: number;
+    }, cbk?: Callback): this;
+}
+
+/**
+ * Server monitoring (external object Monitoring): snapshot, memory, data, threads, performances, agents, class loaders and queues tabs
+ */
+declare class MonitorServer {
+    private _baseURL;
+    private _colors;
+    private ctn;
+    private _started;
+    private _delay;
+    private _tab;
+    private _log10;
+    private _tfilter;
+    private _pf?;
+    private _cols;
+    private _timerDelay?;
+    private _timerBar?;
+    private _perfService?;
+    private _perfTarget?;
+    private _perfAction?;
+    private _perfSlider;
+    /**
+     * Monitoring of the server, see the static render
+     */
+    constructor();
+    private static singleton?;
+    /**
+     * Render monitoring thru external access
+     * <code>Simplicite.UI.View.Monitor.render(...)</code>
+     * @function
+     */
+    static render(params: KeyObject): Promise<void>;
+    /**
+     * Display the monitoring in the `.backend-monitor` container of the dashboard template
+     * @param params Parameters from the server: `started` (events cron), `delay` (polling in seconds), `platform`,
+     * `platforms`, `perfSlider`, `date`, `prev`/`next` (dates of the previous/next days), `hours` (period to observe)
+     */
+    display(params: KeyObject): void;
+    /**
+     * Stop the refresh timers when the content is unloaded
+     */
+    unload(): void;
+    /**
+     * Start the monitoring events on server side, then reload
+     */
+    start(): void;
+    /**
+     * Stop the monitoring events on server side, then reload
+     */
+    stop(): void;
+    /**
+     * Clear all the monitoring data on server side (after confirmation), then reload
+     */
+    clear(): void;
+    /**
+     * Clear the SQL monitoring data on server side (after confirmation), then reload
+     */
+    clearSQL(): void;
+    /**
+     * Dump the JVM heap on server side (after confirmation) and display the dump path
+     */
+    dumpHeap(): void;
+    /**
+     * Observe another day
+     * @param dt Date YYYY-MM-DD
+     */
+    changeDate(dt: string): void;
+    /**
+     * Reload the monitoring content (default values from the inputs of the head)
+     * @param dt Optional date YYYY-MM-DD
+     * @param hr Optional period to observe in hours
+     * @param delay Optional polling delay in seconds
+     */
+    reload(dt?: string, hr?: string, delay?: string): void;
+    /**
+     * Select the platform to observe (cluster node)
+     * @param pf Optional platform name, 'all' for all the platforms (default is the current one)
+     */
+    setPlatform(pf?: string): void;
+    /**
+     * Display a tab: 0 snapshot, 1 memory (sessions, heap, cache, CPU, GC, classes), 2 data (documents, disk, SQL, JDBC),
+     * 3 threads, 4 performances, 5 agents, 6 class loaders, 7 queues
+     * @param tab Optional tab (default is the current one)
+     * @param pf Optional platform
+     */
+    displayTab(tab?: number, pf?: string): void;
+    /**
+     * Display the stack of a thread
+     * @param id Thread ID
+     */
+    displayStack(id: string): void;
+    /**
+     * Interrupt a thread (after confirmation)
+     * @param id Thread ID
+     */
+    interrupt(id: string): void;
+    /**
+     * Toggle the threads list between all the threads and the com.simplicite ones
+     */
+    threadFilter(): void;
+    /**
+     * Force a garbage collection on server side
+     */
+    forceGC(): void;
+    /**
+     * Performances: percentage of the calls kept, to exclude the exceptional ones (5 to 100, 98 by default)
+     * @param p Percentage
+     */
+    pageSlider(p: number): void;
+    /**
+     * Performances: clear the data (after confirmation)
+     */
+    pageClear(): void;
+    /**
+     * Performances of a service
+     * @param s Service (ex: /obj)
+     * @param t Target (ex: object name)
+     * @param a Action (ex: get, search)
+     */
+    displayPerfs(s: string, t: string, a: string): void;
+    /**
+     * Performances: ranking criterion of the top services
+     * @param top C (count), M (min time), P (peak time), A (average time) or X (max time)
+     */
+    pageTop(top: string): void;
+    private _timer;
+    private _call;
+    private _onTopUser;
+    private _onMemory;
+    private _onSessionCount;
+    private _onHeap;
+    private _onCache;
+    private _onCPU;
+    private _onGC;
+    private _onClass;
+    private _onDoc;
+    private _onDisk;
+    private _onJDBC;
+    private _onSql;
+    private _onPerf;
+    private _onPerfPage;
+    private _onPerfForm;
+    private _onPerfList;
+    private _onPerfTop;
+    private _onTopSQL;
+    private _snapshot;
+    private _onGauge;
+    private _onThreadCount;
+    private _onThread;
+    private _onThreadStack;
+    private _onAgents;
+    private _onCL;
+    private _onQueues;
+    /**
+     * Draw a chart in a container with error handling
+     * @param div Container id
+     * @param draw Drawing function
+     * @param error Error message prefix
+     */
+    private _plot;
+    /**
+     * Series on the observed period
+     * @param div Container id
+     * @param title Chart title
+     * @param series Series of `[date, value]`
+     * @param d Data with the period `min` and `max`
+     * @param p Optional options of {@link Charts.chartTimeSeries}
+     */
+    private _timeSeries;
+    /** Time ticks format depending on the observed hours */
+    private _timeFormat;
+    private _plotSession;
+    private _plotHeap;
+    private _plotCache;
+    private _plotCPU;
+    private _plotClass;
+    private _plotGC;
+    private _plotDoc;
+    private _plotDisk;
+    private _plotSqlCount;
+    private _plotSqlTime;
+    private _plotSqlJDBC;
+    private _plotPerfPage;
+    private _plotTopUser;
+    private _plotMemory;
+    private _plotGauge;
+    private _plotThreadPie;
+    private _plotThread;
+    private _plotUserAgents;
+}
+
+type TemplateEntity = "ObjectInternal" | "View" | "BPMActivity";
+/** Target of a template editor */
+type TemplateTarget = TemplateEntity | "ObjectInternalRow" | "ObjectInternalSearch";
+/** Log viewer parameters (see `$ui.displayLogViewer`) */
+interface LogViewerParam extends NavParam {
+    /** Log source: empty for the system log, `cron`, `session`, `redo` for the cron/sessions/redo logs, `tomcat` for the Tomcat logs */
+    log?: string;
+    /** Tomcat log type (`catalina` by default, `localhost`, `localhost_access_log`...) */
+    type?: string;
+    /** Optional filter (regexp or text) */
+    filter?: string;
+    /** Maximum number of lines to read (default 1000, changed by clicking on the max in the toolbar) */
+    max?: number;
+    /** Display order: `asc` last line at the bottom (default), `desc` last line on top */
+    order?: "asc" | "desc";
+    /** HTTP polling interval in seconds (default 30s) */
+    refresh?: number;
+}
+/**
+ * UI rendering, part of the UI engine `$ui` (see UIEngine): tools dedicated to the makers (code editor, audit, modules,
+ * logs, system info, monitoring, ZIP editor, modeler, feedback, template and theme editors, color picker)
+ */
+declare class UIRenderMaker {
+    /**
+     * Code editor
+     * @param ctn Container
+     * @param options Optional parameters <code>\{ showNav, nav \}</code>
+     * @param cbk Optional callback
+     * @example
+     * $ui.displayEditor(null, { nav: "add", showNav: true });
+     */
+    displayEditor(ctn: AnyContainer, options: NavParam, cbk?: Callback): void;
+    /**
+     * Display the audit issues (social posts of audit).
+     * @param ctn Container
+     * @example
+     * $ui.displayAuditIssues(null);
+     */
+    displayAuditIssues(ctn: AnyContainer): void;
+    /**
+     * Display the designer toolbox (granted maker tools shortcuts) as simple buttons
+     * @param ctn Container
+     * @example
+     * $ui.displayToolbox(null);
+     */
+    displayToolbox(ctn: AnyContainer): void;
+    /**
+     * Display the application module screen
+     * @param action import or export
+     * @param obj application (root module)
+     * @example
+     * $ui.displayModuleApp("export", appModule);
+     */
+    displayModuleApp(action: string, obj: BusinessObject): void;
+    /**
+     * Display the delete module screen
+     * @param ctn Container
+     * @param moduleId module row Id
+     * @example
+     * $ui.displayModuleDelete(null, moduleId);
+     */
+    displayModuleDelete(ctn: AnyContainer, moduleId: string): void;
+    /**
+     * Log viewer (Maker bundle) of a server log file: system, cron, sessions, redo or Tomcat logs,
+     * with source/type selectors, text and level filters, live updates (polling + websocket events),
+     * lock, download, adjustable number of lines and detach in a popup.
+     * Data are served by the `/ui/logs` service (LogsServlet, `LogsAccess` or `CronLogsAccess` for the cron logs).
+     * @param ctn Container (the content of the container is rendered, not the whole work area)
+     * @param p Optional parameters <code>\{ log, type, filter, max, order, refresh, nav, showNav \}</code> (see LogViewerParam),
+     * the navigation bar is refreshed unless <code>showNav: false</code>
+     * @example
+     * // Cron logs in the menu tab (ctn = tab content of a menu javascript URL)
+     * $ui.displayLogViewer(ctn, { log: "cron", nav: "new" });
+     * // Last 5000 lines of the Tomcat localhost log with errors only
+     * $ui.displayLogViewer(null, { log: "tomcat", type: "localhost", filter: "SEVERE", max: 5000, nav: "add" });
+     */
+    displayLogViewer(ctn: AnyContainer, p?: LogViewerParam): Promise<void>;
+    /**
+     * Show server logs thru web-socket. Useful when UI has no console
+     * @param ctn Optional container to split (default is #work)
+     * @param action <code>start|stop</code>
+     * @param pos Optional position <code>dialog|left|right|top|bottom</code> (default bottom)
+     * @example
+     * // Server logs docked on the right of the work area
+     * $ui.displayLogs(null, "start", "right");
+     * $ui.displayLogs(null, "stop");
+     */
+    displayLogs(ctn: AnyContainer, action: string, pos?: Position | "dialog"): void;
+    /**
+     * System informations
+     * @param ctn Container
+     * @param p Options <code>\{ action, objdt, cache \}</code>
+     * @example
+     * $ui.displaySysInfos(null);
+     */
+    displaySysInfos(ctn: AnyContainer, p?: {
+        action?: string;
+        objdt?: string | null;
+        cache?: boolean;
+    }): void;
+    /**
+     * UI Monitoring
+     * @param p Options
+     * @param p.docked Dock monitoring on bottom
+     * @param p.tabIndex Tab to focus
+     * @param cbk Optional callback
+     * @example
+     * $ui.displayUIMonitoring({ docked: true });
+     */
+    displayUIMonitoring(p?: {
+        docked?: boolean;
+        tabIndex?: number;
+    }, cbk?: Callback): Promise<void>;
+    /**
+     * Server Monitoring
+     * @param p Parameters
+     * @example
+     * $ui.displayServerMonitoring({});
+     */
+    displayServerMonitoring(p: KeyObject): Promise<void>;
+    /**
+     * ZIP editor
+     * @param ctn Parent container
+     * @param doc Document <code>\{ object, rowId, field, docId, name \}</code>
+     * @param p Options <code>\{ readonly:true|false \}</code>
+     * @param cbk Optional callback to get the new ZIP as Base64
+     * @example
+     * // Read-only ZIP editor of a document field
+     * $ui.displayZipEditor(ctn, { object: "MyObject", rowId: obj.getRowId(), field: "myObjArchive", docId, name: "archive.zip" }, { readonly: true });
+     */
+    displayZipEditor(ctn: Container, doc: DocumentDB, p?: {
+        readonly?: boolean;
+    }, cbk?: (zip: string) => void): void;
+    /**
+     * Load and display the modeler
+     * @param ctn Optional container to dock the modeler (ignored in popup or hidden mode),
+     * default null = docked in a new tab on the right side or opened in a new window
+     * @param modelId Model row ID
+     * @param options Options <code>\{ docked, popup \}</code>
+     * @example
+     * // New tab on the right side
+     * $ui.displayModeler(null, modelId, { docked: true });
+     * // In a specific container
+     * $ui.displayModeler(ctn, modelId);
+     */
+    displayModeler(ctn: AnyContainer, modelId: string, options?: ModelParam): Promise<void>;
+    /**
+     * User feedback
+     * @example
+     * $ui.displayFeedback();
+     */
+    displayFeedback(): void;
+    /**
+     * Template editor
+     * @param ctn Container
+     * @param target ObjectInternal or View or ObjectInternalRow or ObjectInternalSearch, or BPMActivity (template of a process activity)
+     * @param rowId Object/view/activity ID
+     * @example
+     * $ui.displayTemplate(null, "ObjectInternal", objectId);
+     */
+    displayTemplate(ctn: AnyContainer, target: TemplateTarget, rowId: string): Promise<void>;
+    /**
+     * Theme editor
+     * @param rowId Theme row Id
+     * @param options Options
+     * @param options.popup Open the editor in this window (default is a new window)
+     * @example
+     * $ui.displayTheme(themeId, { popup: true });
+     */
+    displayTheme(rowId: string, options?: {
+        popup?: boolean;
+    }): Promise<void>;
+    /**
+     * Color picker
+     * @param ctn Container
+     * @param input Element to receive selected color as <code>#RRGGBB</code>
+     * @param dropdown Displays as dropdown or dialog box
+     * @param cbk Optional callback(color,valid)
+     * @example
+     * // Dropdown color picker bound to an input
+     * $ui.displayColorPicker(ctn, $("#myColor", ctn), true, (color: string, valid?: boolean) => valid && $console.log(color));
+     */
+    displayColorPicker(ctn: AnyContainer, input: AnyContent, dropdown: boolean, cbk?: ColorPickerHandler): void;
+}
+
+/**
+ * Log viewer of a server log file (system, cron, sessions, redo or Tomcat logs, see `LogViewer.SOURCES`):
+ * - last lines in ascending (last line at the bottom) or descending order, stack traces kept under their line,
+ *   fields separated with pipes colorized
+ * - text filter (regexp) and level toggles applied on server side before the lines limit, Tomcat log type selector
+ * - live updates: HTTP polling, plus UI websocket `log` events to refresh sooner (at most every 2s);
+ *   the view follows the last line unless locked
+ * - adjustable maximum number of lines (click on the max), download, detach in a popup
+ *
+ * Rendered by `$ui.displayLogViewer`, data served by the `/ui/logs` service (see LogsServlet).
+ */
+declare class LogViewer {
+    /** Labels of the log sources (the available sources are returned by the service) */
+    static readonly SOURCES: Record<string, string>;
+    /**
+     * Primary log lines start with a date digit (year for system/cron logs, day for Tomcat logs),
+     * continuation lines (stack traces...) do not
+     */
+    private static readonly PRIMARY_LINE;
+    private ctn;
+    private params;
+    private elFilter;
+    private elSource;
+    private elType;
+    private elView;
+    private elTransport;
+    private elStatus;
+    private elCount;
+    private elTotal;
+    private elPause;
+    private elOrder;
+    /** Descending order: last line on top */
+    private desc;
+    private elRefresh;
+    private elDownload;
+    private paused;
+    private httpTimer?;
+    private pullDebounce?;
+    /** A pull is in progress */
+    private pulling;
+    /** The wait spinner is displayed (until the requested load ends) */
+    private waiting;
+    /** Viewer root (container of the wait spinner) */
+    private elViewer;
+    /** Pull again when the current one ends (source or filter changed meanwhile) */
+    private pullAgain;
+    /** End time of the last pull (ms) */
+    private lastPull;
+    /** Signature of the rendered lines, to skip identical renders */
+    private lastSig;
+    /** Maximum number of lines to read (as applied by the service) */
+    private max;
+    /** Upper bound of the maximum number of lines (see LogsServlet.MAX_LOGS) */
+    private maxLimit;
+    private elMax;
+    private lastRaw;
+    /** Name of the log file being displayed */
+    private file;
+    private mask;
+    private readonly onLog;
+    /**
+     * Log viewer
+     * @param ctn Container
+     * @param params Parameters
+     */
+    constructor(ctn: Container, params?: LogViewerParam);
+    /**
+     * Render the log viewer in a container
+     * @param ctn Container
+     * @param params Parameters
+     * @returns The log viewer
+     */
+    static render(ctn: Container, params?: LogViewerParam): Promise<LogViewer>;
+    /** User system parameter of the viewer preferences */
+    private static readonly PREFS;
+    /** Tomcat log type of the preferences (kept while another source is displayed) */
+    private prefType;
+    /** Previous filters (most recent first) proposed in the filter input */
+    private filters;
+    /** Maximum number of previous filters kept in the preferences */
+    private static readonly MAX_FILTERS;
+    /** Datalist of the previous filters */
+    private elFilters;
+    /** Sequence of the viewers in page (unique datalist ids) */
+    private static seq;
+    /**
+     * Load the user preferences (order, max lines, levels, Tomcat log type, previous filters),
+     * the explicit parameters win over the preferences
+     */
+    private loadPrefs;
+    /** Add the current filter on top of the previous filters (saved in the preferences) */
+    private addFilter;
+    /** Propose the previous filters in the filter input */
+    private syncFilters;
+    /** Save the user preferences in the user system parameters */
+    private savePrefs;
+    /** Service URL */
+    private static url;
+    /** Display the viewer and start the live updates */
+    display(): void;
+    /** Window name of the detached viewers */
+    private static readonly DETACHED_NAME;
+    /** Is the viewer in a detached window? */
+    private static isDetached;
+    /** Open the viewer with the current source, type and filter in a new window (one window per source and type) */
+    private detach;
+    /** Apply the source and filter, then restart the live updates */
+    private go;
+    /** Option of a log source */
+    private static option;
+    /** Current log source */
+    private source;
+    /** Tomcat log source */
+    private static readonly SOURCE_TOMCAT;
+    /** Default Tomcat log type */
+    private static readonly TOMCAT_DEFAULT_TYPE;
+    /** Current Tomcat log type (empty for other sources) */
+    private type;
+    /**
+     * Service parameters of the current source and type
+     * @param more Additional parameters
+     * @returns URL query string
+     */
+    private query;
+    /** Fill the Tomcat log types returned by the service, keep the current one */
+    private syncTypes;
+    /**
+     * Fill the selector with the sources available on server side only (granted, accessible log file)
+     * @param sources Available sources returned by the service
+     * @returns `true` when the current source is not available: switched and reloaded with the first available one
+     */
+    private syncSources;
+    /**
+     * Start the live updates: HTTP polling, plus websocket log events to refresh sooner
+     * (events are pushed only when USE_WEBSOCKET_LOGS is enabled, polling remains the fallback)
+     */
+    private start;
+    /** Stop the live updates */
+    stop(): void;
+    /** Pause/resume the live updates */
+    private togglePause;
+    /** Sync the lock button with the paused state */
+    private syncPause;
+    /**
+     * Coalesce log events into one pull, at most every 2s:
+     * each pull may produce server logs, so pushed events must not trigger pulls in a tight loop
+     */
+    private debPull;
+    /** Minimum delay between 2 pulls triggered by log events (ms) */
+    private static readonly MIN_PULL_DELAY;
+    /**
+     * Get the last log lines (one call at a time)
+     * @param wait Show the wait spinner until loaded (loads requested by the user, not the background refreshes)
+     */
+    private pull;
+    /**
+     * Show the live updates transport
+     * @param mode `ws` websocket events + polling, `http` polling only, `off` paused
+     */
+    private setTransport;
+    /** Level toggle of a log level (fatal is grouped under errors) */
+    private static maskKey;
+    /**
+     * Toggle a level filter (at least one level remains visible)
+     * @param k `all` or a level toggle
+     */
+    private toggleLevel;
+    /** Enabled level toggles for the service, empty for all levels */
+    private levels;
+    /** Sync the level buttons with the level toggles */
+    private syncLevels;
+    /**
+     * Log row: one element per line, the level icon is rendered by CSS
+     * @param entry Log entry
+     * @param cont Continuation line (stack trace...) of the previous primary line
+     * @returns Row element
+     */
+    private static row;
+    /** Level tokens of a log line */
+    private static readonly LEVELS;
+    /**
+     * Colorize the fields of a log line separated with pipes (date|marker|level|...|message):
+     * one span per field and the pipes as text nodes (kept when copying), colors by position,
+     * level token by level, the last field (message) with the level color
+     * @param row Row element
+     * @param text Log line
+     */
+    private static fields;
+    /**
+     * Render the entries with their continuation lines, in file order (last line at the bottom) or descending order
+     * @param entries Log entries in file order
+     * @param forceScroll Focus the last line even when locked (ex: order changed)
+     */
+    private render;
+    /** Sync the order button with the display order */
+    private syncOrder;
+    /** Change the maximum number of lines to read */
+    private promptMax;
+    /** Set the maximum number of lines (as applied by the service) */
+    private setMax;
+    /** Minimum number of lines (see LogsServlet.MIN_LOGS) */
+    private static readonly MIN_LINES;
+}
+
+/**
+ * Dashboard editor: view with a Gridstack template (the other views are edited with the template editor of the maker)
+ * @class
+ */
+declare class DashboardEditor {
+    /**
+     * Has the view a Gridstack template?
+     * @param rowId Row ID of the view
+     */
+    static isDashboard(rowId: string): Promise<boolean>;
+    /**
+     * Open the dashboard editor in a container, with its navigation and save before quit
+     * @param ctn Container
+     * @param rowId Row ID of the view
+     */
+    static render(ctn: AnyContainer, rowId: string): void;
+    private static service;
+}
+
+/**
+ * Editor of a view template with Gridstack: drag & drop of new items (from the action bar or the menu),
+ * resize, edition and deletion of the view items, save of the template
+ * @class
+ */
+declare class UIViewEditor {
+    ctn: Container;
+    el?: HTMLElement;
+    params: KeyObject;
+    grid: any;
+    element?: JQuery;
+    isAdmin: boolean;
+    def: View;
+    oView: UIBusinessObject;
+    /**
+     * View editor
+     * @param ctn View container
+     * @param view View component
+     * @param el Element .grid-stack
+     * @param params Gridstack options, and `dragIn`/`dragInOptions` for the new items
+     */
+    constructor(ctn: Container, view: UIView, el: HTMLElement, params?: KeyObject);
+    /**
+     * Build the action bar: new items (empty, list, pivot, chart, widget, filters, items not placed),
+     * preview, compact, save and close buttons, and bind the menu entries as new items
+     * @returns Action bar
+     */
+    toolbar(): JQuery<HTMLElement>;
+    /**
+     * Start the edition with the grid: drag in of the new items, changes tracking
+     * @param grid Gridstack instance
+     */
+    start(grid: any): void;
+    /**
+     * Build the action bar of an area: edit, fit height, delete
+     * @param a Area element (.area)
+     */
+    areaBar(a: JQuery): void;
+    /**
+     * Save the template in DB
+     * @param e Optional event
+     * @param cbk Optional callback when saved
+     */
+    saveView(e?: JQuery.Event, cbk?: Callback): void;
+    /**
+     * Redraw the view editor
+     */
+    redraw(): void;
+    /**
+     * Get or set the changed flag of the view
+     * @param b Optional flag to set
+     * @returns true if the view has changed
+     */
+    hasChanged(b?: boolean): any;
+    /**
+     * Return to the view
+     */
+    showView(): void;
+    /**
+     * Display the view without edit mode (saved before if changed)
+     */
+    preview(): void;
+    /**
+     * Close the editor (navigation back), asking to save the changes
+     */
+    close(): void;
+    /**
+     * Make the menu entries draggable as new items: objects (with status or enumeration), views and external objects
+     * @param b true to bind, false to unbind
+     */
+    bindMenu(b: boolean): void;
+    /**
+     * Build the Gridstack HTML of the template from the grid
+     * @returns HTML template
+     */
+    getHTML(): string;
+    /**
+     * Call the template service (/ui/edittmpl) with the HTML template, then update the view metadata
+     * @param name Action
+     * @param data Service data
+     * @param cbk Optional callback on success
+     */
+    service(name: string, data: KeyObject, cbk?: Callback): void;
+    /**
+     * Edit the view item of an area
+     * @param area Area element
+     */
+    editArea(area: JQuery): void;
+    /**
+     * Remove an area from the template (the view item is kept in DB)
+     * @param area Area element
+     */
+    removeArea(area: JQuery): void;
+    /**
+     * Fit the heights of all the areas to their contents
+     */
+    fitHeights(): void;
+    /**
+     * Fit the height of an area to its content
+     * @param area Area element (or a child)
+     */
+    fitHeight(area: JQuery): void;
+    /**
+     * Fit the heights and compact the grid
+     */
+    compact(): void;
+    /**
+     * Delete an area: remove it from the template and/or delete its view item from DB
+     * @param area Area element (or a child)
+     * @param confirm true when already confirmed (no dialog)
+     */
+    deleteArea(area: JQuery, confirm?: boolean): void;
+    /**
+     * Prepare a new area in the template, from a dropped item
+     * @param e Gridstack node <code>\{ x, y, w, h, el \}</code>
+     */
+    addArea(e: KeyObject): void;
+}
+
+/**
+ * View item editor
+ * @class
+ */
+declare class UIViewItemEditor extends Simplicite.UI.View.UIView {
+    /**
+     * Save the edited view
+     * @param cbk Callback
+     * @function
+     */
+    save(cbk?: Callback): void;
+    /**
+     * Edit View item
+     * @function
+     */
+    editItem(area: JQuery, a: ViewItem, tab: number | null, n: number | null, onApply: (data: KeyObject, cbk?: Callback) => void, onRemove: Callback, onDelete: Callback): void;
+}
+
+/**
+ * Icon picker: selection of an image, an icon or a font icon in a dialog
+ * @class
+ */
+declare class IconPicker {
+    private static _target?;
+    private static _onSelect?;
+    /**
+     * Icon picker
+     * @param {jquery} inp input to set with selected icon
+     * @param {boolean} embedded only content or full dialog
+     * @param {string} selected optional selected icon
+     * @param {function} onSelect optional callback(icon)
+     * @function
+     */
+    static open(inp: AnyContent, embedded?: boolean, selected?: string, onSelect?: (icon: string, input: JQuery | undefined) => void): JQuery<HTMLElement>;
+}
+
+declare module "simplicite/namespaces" {
+    interface UIViewNamespace {
+        /** `Simplicite.UI.View.ClientMonitoring`: client monitoring (Tools) @hidden */
+        ClientMonitoring: typeof MonitorClient;
+        /** `Simplicite.UI.View.Monitor`: server monitoring (Tools) @hidden */
+        Monitor: typeof MonitorServer;
+    }
+}
+interface ToolsInterface extends SimpliciteInterface {
+    Diagram: typeof Diagram;
+    MonitorClient: typeof MonitorClient;
+    MonitorServer: typeof MonitorServer;
+    LogViewer: typeof LogViewer;
+    IconPicker: typeof IconPicker;
+    DashboardEditor: typeof DashboardEditor;
+    UIViewEditor: typeof UIViewEditor;
+    UIViewItemEditor: typeof UIViewItemEditor;
+}
+/** Simplicite namespace extended with the tools (diagram, dashboard editor, log viewer, monitoring, icon picker...) */
+declare const SimpliciteTools: ToolsInterface;
+declare global {
+    interface Window {
+        SimpliciteTools: ToolsInterface;
+    }
+}
+
+/**
+ * API tester
+ * @class
+ */
+declare class APITester {
+    apiTestReady(): void;
+    apiTestCall(logout?: boolean): void;
+    apiTestData(): void;
+    apiMethod(): void;
+    apiOption(opt: string, b: number): void;
+    apiTestURL(): void;
+    apiTestFilter(): void;
+}
+
 type Objects = "Adapter" | "Disposition" | "ObjectExternal" | "ObjectInternal" | "BPMProcess" | "Script";
 type Modes = "java" | "text" | "html" | "javascript" | "typescript" | "css" | "less" | "xml" | "json" | "yaml" | "sql" | "markdown" | "perl" | "python" | "ruby" | "batchfile" | "powershell";
 type Types = "java" | "txt" | "html" | "htm" | "js" | "ts" | "css" | "less" | "xml" | "json" | "yml" | "yaml" | "sql" | "md" | "pl" | "py" | "rb" | "bat" | "ps1";
@@ -15011,6 +16109,11 @@ declare class LSP {
      */
     static setSocket(path: string): void;
     /**
+     * Language server unavailable on the server side: warns the user once and disables the LSP for the session
+     * (the editors work without diagnostics, no new connection until the UI is reloaded)
+     */
+    static unavailable(): void;
+    /**
      * Register a .java editor with the java-language-server
      * @param e editor to be registered
      */
@@ -15076,247 +16179,6 @@ declare class ThemeEditor {
     private _shortcuts;
 }
 
-/**
- * Client side monitoring
- * @class
- */
-declare class MonitorClient {
-    private static inst;
-    static open(p?: {
-        docked?: boolean;
-        tabIndex?: number;
-    }, cbk?: Callback): void;
-    private body;
-    private chart?;
-    private div;
-    private tabIndex;
-    private timer0?;
-    private topType;
-    private selTime?;
-    private heapChart0?;
-    private timeChart0?;
-    constructor();
-    /**
-     * Close monitoring
-     * @function
-     */
-    close(): void;
-    /**
-     * Attach to main page
-     * @function
-     */
-    attach(): void;
-    private timer;
-    private heapChart;
-    private memory;
-    private toTimeMs;
-    private timeChart;
-    private stepsChart;
-    private stats;
-    /**
-     * Displays the monitoring
-     * @param {Object} p Options
-     * @param {boolean} p.docked dock monitoring on bottom
-     * @param {number}  p.tabIndex tab to focus
-     * @param {function} cbk Optional callback
-     * @function
-     */
-    display(p?: {
-        docked?: boolean;
-        tabIndex?: number;
-    }, cbk?: Callback): this;
-}
-
-/**
- * Server monitoring (external object Monitoring): snapshot, memory, data, threads, performances, agents, class loaders and queues tabs
- */
-declare class MonitorServer {
-    private _baseURL;
-    private _colors;
-    private ctn;
-    private _started;
-    private _delay;
-    private _tab;
-    private _log10;
-    private _tfilter;
-    private _pf?;
-    private _cols;
-    private _timerDelay?;
-    private _timerBar?;
-    private _perfService?;
-    private _perfTarget?;
-    private _perfAction?;
-    private _perfSlider;
-    /**
-     * Monitoring of the server, see the static render
-     */
-    constructor();
-    private static singleton?;
-    /**
-     * Render monitoring thru external access
-     * <code>Simplicite.UI.View.Monitor.render(...)</code>
-     * @function
-     */
-    static render(params: KeyObject): Promise<void>;
-    /**
-     * Display the monitoring in the `.backend-monitor` container of the dashboard template
-     * @param params Parameters from the server: `started` (events cron), `delay` (polling in seconds), `platform`,
-     * `platforms`, `perfSlider`, `date`, `prev`/`next` (dates of the previous/next days), `hours` (period to observe)
-     */
-    display(params: KeyObject): void;
-    /**
-     * Stop the refresh timers when the content is unloaded
-     */
-    unload(): void;
-    /**
-     * Start the monitoring events on server side, then reload
-     */
-    start(): void;
-    /**
-     * Stop the monitoring events on server side, then reload
-     */
-    stop(): void;
-    /**
-     * Clear all the monitoring data on server side (after confirmation), then reload
-     */
-    clear(): void;
-    /**
-     * Clear the SQL monitoring data on server side (after confirmation), then reload
-     */
-    clearSQL(): void;
-    /**
-     * Dump the JVM heap on server side (after confirmation) and display the dump path
-     */
-    dumpHeap(): void;
-    /**
-     * Observe another day
-     * @param dt Date YYYY-MM-DD
-     */
-    changeDate(dt: string): void;
-    /**
-     * Reload the monitoring content (default values from the inputs of the head)
-     * @param dt Optional date YYYY-MM-DD
-     * @param hr Optional period to observe in hours
-     * @param delay Optional polling delay in seconds
-     */
-    reload(dt?: string, hr?: string, delay?: string): void;
-    /**
-     * Select the platform to observe (cluster node)
-     * @param pf Optional platform name, 'all' for all the platforms (default is the current one)
-     */
-    setPlatform(pf?: string): void;
-    /**
-     * Display a tab: 0 snapshot, 1 memory (sessions, heap, cache, CPU, GC, classes), 2 data (documents, disk, SQL, JDBC),
-     * 3 threads, 4 performances, 5 agents, 6 class loaders, 7 queues
-     * @param tab Optional tab (default is the current one)
-     * @param pf Optional platform
-     */
-    displayTab(tab?: number, pf?: string): void;
-    /**
-     * Display the stack of a thread
-     * @param id Thread ID
-     */
-    displayStack(id: string): void;
-    /**
-     * Interrupt a thread (after confirmation)
-     * @param id Thread ID
-     */
-    interrupt(id: string): void;
-    /**
-     * Toggle the threads list between all the threads and the com.simplicite ones
-     */
-    threadFilter(): void;
-    /**
-     * Force a garbage collection on server side
-     */
-    forceGC(): void;
-    /**
-     * Performances: percentage of the calls kept, to exclude the exceptional ones (5 to 100, 98 by default)
-     * @param p Percentage
-     */
-    pageSlider(p: number): void;
-    /**
-     * Performances: clear the data (after confirmation)
-     */
-    pageClear(): void;
-    /**
-     * Performances of a service
-     * @param s Service (ex: /obj)
-     * @param t Target (ex: object name)
-     * @param a Action (ex: get, search)
-     */
-    displayPerfs(s: string, t: string, a: string): void;
-    /**
-     * Performances: ranking criterion of the top services
-     * @param top C (count), M (min time), P (peak time), A (average time) or X (max time)
-     */
-    pageTop(top: string): void;
-    private _timer;
-    private _call;
-    private _onTopUser;
-    private _onMemory;
-    private _onSessionCount;
-    private _onHeap;
-    private _onCache;
-    private _onCPU;
-    private _onGC;
-    private _onClass;
-    private _onDoc;
-    private _onDisk;
-    private _onJDBC;
-    private _onSql;
-    private _onPerf;
-    private _onPerfPage;
-    private _onPerfForm;
-    private _onPerfList;
-    private _onPerfTop;
-    private _onTopSQL;
-    private _snapshot;
-    private _onGauge;
-    private _onThreadCount;
-    private _onThread;
-    private _onThreadStack;
-    private _onAgents;
-    private _onCL;
-    private _onQueues;
-    /**
-     * Draw a chart in a container with error handling
-     * @param div Container id
-     * @param draw Drawing function
-     * @param error Error message prefix
-     */
-    private _plot;
-    /**
-     * Series on the observed period
-     * @param div Container id
-     * @param title Chart title
-     * @param series Series of `[date, value]`
-     * @param d Data with the period `min` and `max`
-     * @param p Optional options of {@link Charts.chartTimeSeries}
-     */
-    private _timeSeries;
-    /** Time ticks format depending on the observed hours */
-    private _timeFormat;
-    private _plotSession;
-    private _plotHeap;
-    private _plotCache;
-    private _plotCPU;
-    private _plotClass;
-    private _plotGC;
-    private _plotDoc;
-    private _plotDisk;
-    private _plotSqlCount;
-    private _plotSqlTime;
-    private _plotSqlJDBC;
-    private _plotPerfPage;
-    private _plotTopUser;
-    private _plotMemory;
-    private _plotGauge;
-    private _plotThreadPie;
-    private _plotThread;
-    private _plotUserAgents;
-}
-
 declare class UIGit {
     private params;
     private ctn?;
@@ -15373,202 +16235,6 @@ declare class UIGit {
  * Git functor
  */
 declare const Git: (params?: KeyObject) => UIGit;
-
-type TemplateEntity = "ObjectInternal" | "View" | "BPMActivity";
-/** Target of a template editor */
-type TemplateTarget = TemplateEntity | "ObjectInternalRow" | "ObjectInternalSearch";
-/** Log viewer parameters (see `$ui.displayLogViewer`) */
-interface LogViewerParam extends NavParam {
-    /** Log source: empty for the system log, `cron`, `session`, `redo` for the cron/sessions/redo logs, `tomcat` for the Tomcat logs */
-    log?: string;
-    /** Tomcat log type (`catalina` by default, `localhost`, `localhost_access_log`...) */
-    type?: string;
-    /** Optional filter (regexp or text) */
-    filter?: string;
-    /** Maximum number of lines to read (default 1000, changed by clicking on the max in the toolbar) */
-    max?: number;
-    /** Display order: `asc` last line at the bottom (default), `desc` last line on top */
-    order?: "asc" | "desc";
-    /** HTTP polling interval in seconds (default 30s) */
-    refresh?: number;
-}
-/**
- * UI rendering, part of the UI engine `$ui` (see UIEngine): tools dedicated to the makers (code editor, audit, modules,
- * logs, system info, monitoring, ZIP editor, modeler, feedback, template and theme editors, color picker)
- */
-declare class UIRenderMaker {
-    /**
-     * Code editor
-     * @param ctn Container
-     * @param options Optional parameters <code>\{ showNav, nav \}</code>
-     * @param cbk Optional callback
-     * @example
-     * $ui.displayEditor(null, { nav: "add", showNav: true });
-     */
-    displayEditor(ctn: AnyContainer, options: NavParam, cbk?: Callback): void;
-    /**
-     * Display the audit issues (social posts of audit).
-     * @param ctn Container
-     * @example
-     * $ui.displayAuditIssues(null);
-     */
-    displayAuditIssues(ctn: AnyContainer): void;
-    /**
-     * Display the application module screen
-     * @param action import or export
-     * @param obj application (root module)
-     * @example
-     * $ui.displayModuleApp("export", appModule);
-     */
-    displayModuleApp(action: string, obj: BusinessObject): void;
-    /**
-     * Display the delete module screen
-     * @param ctn Container
-     * @param moduleId module row Id
-     * @example
-     * $ui.displayModuleDelete(null, moduleId);
-     */
-    displayModuleDelete(ctn: AnyContainer, moduleId: string): void;
-    /**
-     * Log viewer (Maker bundle) of a server log file: system, cron, sessions, redo or Tomcat logs,
-     * with source/type selectors, text and level filters, live updates (polling + websocket events),
-     * lock, download, adjustable number of lines and detach in a popup.
-     * Data are served by the `/ui/logs` service (LogsServlet, `LogsAccess` or `CronLogsAccess` for the cron logs).
-     * @param ctn Container (the content of the container is rendered, not the whole work area)
-     * @param p Optional parameters <code>\{ log, type, filter, max, order, refresh, nav, showNav \}</code> (see LogViewerParam),
-     * the navigation bar is refreshed unless <code>showNav: false</code>
-     * @example
-     * // Cron logs in the menu tab (ctn = tab content of a menu javascript URL)
-     * $ui.displayLogViewer(ctn, { log: "cron", nav: "new" });
-     * // Last 5000 lines of the Tomcat localhost log with errors only
-     * $ui.displayLogViewer(null, { log: "tomcat", type: "localhost", filter: "SEVERE", max: 5000, nav: "add" });
-     */
-    displayLogViewer(ctn: AnyContainer, p?: LogViewerParam): Promise<void>;
-    /**
-     * Show server logs thru web-socket. Useful when UI has no console
-     * @param ctn Optional container to split (default is #work)
-     * @param action <code>start|stop</code>
-     * @param pos Optional position <code>dialog|left|right|top|bottom</code> (default bottom)
-     * @example
-     * // Server logs docked on the right of the work area
-     * $ui.displayLogs(null, "start", "right");
-     * $ui.displayLogs(null, "stop");
-     */
-    displayLogs(ctn: AnyContainer, action: string, pos?: Position | "dialog"): void;
-    /**
-     * System informations
-     * @param ctn Container
-     * @param p Options <code>\{ action, objdt, cache \}</code>
-     * @example
-     * $ui.displaySysInfos(null);
-     */
-    displaySysInfos(ctn: AnyContainer, p?: {
-        action?: string;
-        objdt?: string | null;
-        cache?: boolean;
-    }): void;
-    /**
-     * UI Monitoring
-     * @param p Options
-     * @param p.docked Dock monitoring on bottom
-     * @param p.tabIndex Tab to focus
-     * @param cbk Optional callback
-     * @example
-     * $ui.displayUIMonitoring({ docked: true });
-     */
-    displayUIMonitoring(p?: {
-        docked?: boolean;
-        tabIndex?: number;
-    }, cbk?: Callback): Promise<void>;
-    /**
-     * Server Monitoring
-     * @param p Parameters
-     * @example
-     * $ui.displayServerMonitoring({});
-     */
-    displayServerMonitoring(p: KeyObject): Promise<void>;
-    /**
-     * ZIP editor
-     * @param ctn Parent container
-     * @param doc Document <code>\{ object, rowId, field, docId, name \}</code>
-     * @param p Options <code>\{ readonly:true|false \}</code>
-     * @param cbk Optional callback to get the new ZIP as Base64
-     * @example
-     * // Read-only ZIP editor of a document field
-     * $ui.displayZipEditor(ctn, { object: "MyObject", rowId: obj.getRowId(), field: "myObjArchive", docId, name: "archive.zip" }, { readonly: true });
-     */
-    displayZipEditor(ctn: Container, doc: DocumentDB, p?: {
-        readonly?: boolean;
-    }, cbk?: (zip: string) => void): void;
-    /**
-     * Load and display the modeler
-     * @param ctn Optional container to dock the modeler (ignored in popup or hidden mode),
-     * default null = docked in a new tab on the right side or opened in a new window
-     * @param modelId Model row ID
-     * @param options Options <code>\{ docked, popup \}</code>
-     * @example
-     * // New tab on the right side
-     * $ui.displayModeler(null, modelId, { docked: true });
-     * // In a specific container
-     * $ui.displayModeler(ctn, modelId);
-     */
-    displayModeler(ctn: AnyContainer, modelId: string, options?: ModelParam): Promise<void>;
-    /**
-     * User feedback
-     * @example
-     * $ui.displayFeedback();
-     */
-    displayFeedback(): void;
-    /**
-     * Template editor
-     * @param ctn Container
-     * @param target ObjectInternal or View or ObjectInternalRow or ObjectInternalSearch, or BPMActivity (template of a process activity)
-     * @param rowId Object/view/activity ID
-     * @example
-     * $ui.displayTemplate(null, "ObjectInternal", objectId);
-     */
-    displayTemplate(ctn: AnyContainer, target: TemplateTarget, rowId: string): Promise<void>;
-    /**
-     * Theme editor
-     * @param rowId Theme row Id
-     * @param options Options
-     * @param options.popup Open the editor in this window (default is a new window)
-     * @example
-     * $ui.displayTheme(themeId, { popup: true });
-     */
-    displayTheme(rowId: string, options?: {
-        popup?: boolean;
-    }): Promise<void>;
-    /**
-     * Color picker
-     * @param ctn Container
-     * @param input Element to receive selected color as <code>#RRGGBB</code>
-     * @param dropdown Displays as dropdown or dialog box
-     * @param cbk Optional callback(color,valid)
-     * @example
-     * // Dropdown color picker bound to an input
-     * $ui.displayColorPicker(ctn, $("#myColor", ctn), true, (color: string, valid?: boolean) => valid && $console.log(color));
-     */
-    displayColorPicker(ctn: AnyContainer, input: AnyContent, dropdown: boolean, cbk?: ColorPickerHandler): void;
-}
-
-/**
- * View item editor
- * @class
- */
-declare class UIViewItemEditor extends Simplicite.UI.View.UIView {
-    /**
-     * Save the edited view
-     * @param cbk Callback
-     * @function
-     */
-    save(cbk?: Callback): void;
-    /**
-     * Edit View item
-     * @function
-     */
-    editItem(area: JQuery, a: ViewItem, tab: number | null, n: number | null, onApply: (data: KeyObject, cbk?: Callback) => void, onRemove: Callback, onDelete: Callback): void;
-}
 
 /**
  * Editor of the UI templates of the business objects (form, edit list row, search page) and the views:
@@ -15727,9 +16393,8 @@ declare class TemplateEditor {
     } | {
         metadata: KeyObject;
     }, target: TemplateTarget): Promise<void>;
-    private static _iconPickerTarget?;
     /**
-     * Icon picker
+     * Icon picker (tools bundle, always loaded with the maker)
      * @param {jquery} inp input to set with selected icon
      * @param {boolean} embedded only content or full dialog
      * @param {string} selected optional selected icon
@@ -15737,329 +16402,6 @@ declare class TemplateEditor {
      * @function
      */
     static iconPicker(inp: AnyContent, embedded?: boolean, selected?: string, onSelect?: (icon: string, input: JQuery | undefined) => void): JQuery<HTMLElement>;
-}
-
-/**
- * Editor of a view template with Gridstack: drag & drop of new items (from the action bar or the menu),
- * resize, edition and deletion of the view items, save of the template
- * @class
- */
-declare class UIViewEditor {
-    ctn: Container;
-    el?: HTMLElement;
-    params: KeyObject;
-    grid: any;
-    element?: JQuery;
-    isAdmin: boolean;
-    def: View;
-    oView: UIBusinessObject;
-    /**
-     * View editor
-     * @param ctn View container
-     * @param view View component
-     * @param el Element .grid-stack
-     * @param params Gridstack options, and `dragIn`/`dragInOptions` for the new items
-     */
-    constructor(ctn: Container, view: UIView, el: HTMLElement, params?: KeyObject);
-    /**
-     * Build the action bar: new items (empty, list, pivot, chart, widget, filters, items not placed),
-     * preview, compact, save and close buttons, and bind the menu entries as new items
-     * @returns Action bar
-     */
-    toolbar(): JQuery<HTMLElement>;
-    /**
-     * Start the edition with the grid: drag in of the new items, changes tracking
-     * @param grid Gridstack instance
-     */
-    start(grid: any): void;
-    /**
-     * Build the action bar of an area: edit, fit height, delete
-     * @param a Area element (.area)
-     */
-    areaBar(a: JQuery): void;
-    /**
-     * Save the template in DB
-     * @param e Optional event
-     * @param cbk Optional callback when saved
-     */
-    saveView(e?: JQuery.Event, cbk?: Callback): void;
-    /**
-     * Redraw the view editor
-     */
-    redraw(): void;
-    /**
-     * Get or set the changed flag of the view
-     * @param b Optional flag to set
-     * @returns true if the view has changed
-     */
-    hasChanged(b?: boolean): any;
-    /**
-     * Return to the view
-     */
-    showView(): void;
-    /**
-     * Display the view without edit mode (saved before if changed)
-     */
-    preview(): void;
-    /**
-     * Close the editor (navigation back), asking to save the changes
-     */
-    close(): void;
-    /**
-     * Make the menu entries draggable as new items: objects (with status or enumeration), views and external objects
-     * @param b true to bind, false to unbind
-     */
-    bindMenu(b: boolean): void;
-    /**
-     * Build the Gridstack HTML of the template from the grid
-     * @returns HTML template
-     */
-    getHTML(): string;
-    /**
-     * Call the template service (/ui/edittmpl) with the HTML template, then update the view metadata
-     * @param name Action
-     * @param data Service data
-     * @param cbk Optional callback on success
-     */
-    service(name: string, data: KeyObject, cbk?: Callback): void;
-    /**
-     * Edit the view item of an area
-     * @param area Area element
-     */
-    editArea(area: JQuery): void;
-    /**
-     * Remove an area from the template (the view item is kept in DB)
-     * @param area Area element
-     */
-    removeArea(area: JQuery): void;
-    /**
-     * Fit the heights of all the areas to their contents
-     */
-    fitHeights(): void;
-    /**
-     * Fit the height of an area to its content
-     * @param area Area element (or a child)
-     */
-    fitHeight(area: JQuery): void;
-    /**
-     * Fit the heights and compact the grid
-     */
-    compact(): void;
-    /**
-     * Delete an area: remove it from the template and/or delete its view item from DB
-     * @param area Area element (or a child)
-     * @param confirm true when already confirmed (no dialog)
-     */
-    deleteArea(area: JQuery, confirm?: boolean): void;
-    /**
-     * Prepare a new area in the template, from a dropped item
-     * @param e Gridstack node <code>\{ x, y, w, h, el \}</code>
-     */
-    addArea(e: KeyObject): void;
-}
-
-/**
- * Log viewer of a server log file (system, cron, sessions, redo or Tomcat logs, see `LogViewer.SOURCES`):
- * - last lines in ascending (last line at the bottom) or descending order, stack traces kept under their line,
- *   fields separated with pipes colorized
- * - text filter (regexp) and level toggles applied on server side before the lines limit, Tomcat log type selector
- * - live updates: HTTP polling, plus UI websocket `log` events to refresh sooner (at most every 2s);
- *   the view follows the last line unless locked
- * - adjustable maximum number of lines (click on the max), download, detach in a popup
- *
- * Rendered by `$ui.displayLogViewer`, data served by the `/ui/logs` service (see LogsServlet).
- */
-declare class LogViewer {
-    /** Labels of the log sources (the available sources are returned by the service) */
-    static readonly SOURCES: Record<string, string>;
-    /**
-     * Primary log lines start with a date digit (year for system/cron logs, day for Tomcat logs),
-     * continuation lines (stack traces...) do not
-     */
-    private static readonly PRIMARY_LINE;
-    private ctn;
-    private params;
-    private elFilter;
-    private elSource;
-    private elType;
-    private elView;
-    private elTransport;
-    private elStatus;
-    private elCount;
-    private elTotal;
-    private elPause;
-    private elOrder;
-    /** Descending order: last line on top */
-    private desc;
-    private elRefresh;
-    private elDownload;
-    private paused;
-    private httpTimer?;
-    private pullDebounce?;
-    /** A pull is in progress */
-    private pulling;
-    /** The wait spinner is displayed (until the requested load ends) */
-    private waiting;
-    /** Viewer root (container of the wait spinner) */
-    private elViewer;
-    /** Pull again when the current one ends (source or filter changed meanwhile) */
-    private pullAgain;
-    /** End time of the last pull (ms) */
-    private lastPull;
-    /** Signature of the rendered lines, to skip identical renders */
-    private lastSig;
-    /** Maximum number of lines to read (as applied by the service) */
-    private max;
-    /** Upper bound of the maximum number of lines (see LogsServlet.MAX_LOGS) */
-    private maxLimit;
-    private elMax;
-    private lastRaw;
-    /** Name of the log file being displayed */
-    private file;
-    private mask;
-    private readonly onLog;
-    /**
-     * Log viewer
-     * @param ctn Container
-     * @param params Parameters
-     */
-    constructor(ctn: Container, params?: LogViewerParam);
-    /**
-     * Render the log viewer in a container
-     * @param ctn Container
-     * @param params Parameters
-     * @returns The log viewer
-     */
-    static render(ctn: Container, params?: LogViewerParam): Promise<LogViewer>;
-    /** User system parameter of the viewer preferences */
-    private static readonly PREFS;
-    /** Tomcat log type of the preferences (kept while another source is displayed) */
-    private prefType;
-    /** Previous filters (most recent first) proposed in the filter input */
-    private filters;
-    /** Maximum number of previous filters kept in the preferences */
-    private static readonly MAX_FILTERS;
-    /** Datalist of the previous filters */
-    private elFilters;
-    /** Sequence of the viewers in page (unique datalist ids) */
-    private static seq;
-    /**
-     * Load the user preferences (order, max lines, levels, Tomcat log type, previous filters),
-     * the explicit parameters win over the preferences
-     */
-    private loadPrefs;
-    /** Add the current filter on top of the previous filters (saved in the preferences) */
-    private addFilter;
-    /** Propose the previous filters in the filter input */
-    private syncFilters;
-    /** Save the user preferences in the user system parameters */
-    private savePrefs;
-    /** Service URL */
-    private static url;
-    /** Display the viewer and start the live updates */
-    display(): void;
-    /** Window name of the detached viewers */
-    private static readonly DETACHED_NAME;
-    /** Is the viewer in a detached window? */
-    private static isDetached;
-    /** Open the viewer with the current source, type and filter in a new window (one window per source and type) */
-    private detach;
-    /** Apply the source and filter, then restart the live updates */
-    private go;
-    /** Option of a log source */
-    private static option;
-    /** Current log source */
-    private source;
-    /** Tomcat log source */
-    private static readonly SOURCE_TOMCAT;
-    /** Default Tomcat log type */
-    private static readonly TOMCAT_DEFAULT_TYPE;
-    /** Current Tomcat log type (empty for other sources) */
-    private type;
-    /**
-     * Service parameters of the current source and type
-     * @param more Additional parameters
-     * @returns URL query string
-     */
-    private query;
-    /** Fill the Tomcat log types returned by the service, keep the current one */
-    private syncTypes;
-    /**
-     * Fill the selector with the sources available on server side only (granted, accessible log file)
-     * @param sources Available sources returned by the service
-     * @returns `true` when the current source is not available: switched and reloaded with the first available one
-     */
-    private syncSources;
-    /**
-     * Start the live updates: HTTP polling, plus websocket log events to refresh sooner
-     * (events are pushed only when USE_WEBSOCKET_LOGS is enabled, polling remains the fallback)
-     */
-    private start;
-    /** Stop the live updates */
-    stop(): void;
-    /** Pause/resume the live updates */
-    private togglePause;
-    /** Sync the lock button with the paused state */
-    private syncPause;
-    /**
-     * Coalesce log events into one pull, at most every 2s:
-     * each pull may produce server logs, so pushed events must not trigger pulls in a tight loop
-     */
-    private debPull;
-    /** Minimum delay between 2 pulls triggered by log events (ms) */
-    private static readonly MIN_PULL_DELAY;
-    /**
-     * Get the last log lines (one call at a time)
-     * @param wait Show the wait spinner until loaded (loads requested by the user, not the background refreshes)
-     */
-    private pull;
-    /**
-     * Show the live updates transport
-     * @param mode `ws` websocket events + polling, `http` polling only, `off` paused
-     */
-    private setTransport;
-    /** Level toggle of a log level (fatal is grouped under errors) */
-    private static maskKey;
-    /**
-     * Toggle a level filter (at least one level remains visible)
-     * @param k `all` or a level toggle
-     */
-    private toggleLevel;
-    /** Enabled level toggles for the service, empty for all levels */
-    private levels;
-    /** Sync the level buttons with the level toggles */
-    private syncLevels;
-    /**
-     * Log row: one element per line, the level icon is rendered by CSS
-     * @param entry Log entry
-     * @param cont Continuation line (stack trace...) of the previous primary line
-     * @returns Row element
-     */
-    private static row;
-    /** Level tokens of a log line */
-    private static readonly LEVELS;
-    /**
-     * Colorize the fields of a log line separated with pipes (date|marker|level|...|message):
-     * one span per field and the pipes as text nodes (kept when copying), colors by position,
-     * level token by level, the last field (message) with the level color
-     * @param row Row element
-     * @param text Log line
-     */
-    private static fields;
-    /**
-     * Render the entries with their continuation lines, in file order (last line at the bottom) or descending order
-     * @param entries Log entries in file order
-     * @param forceScroll Focus the last line even when locked (ex: order changed)
-     */
-    private render;
-    /** Sync the order button with the display order */
-    private syncOrder;
-    /** Change the maximum number of lines to read */
-    private promptMax;
-    /** Set the maximum number of lines (as applied by the service) */
-    private setMax;
-    /** Minimum number of lines (see LogsServlet.MIN_LOGS) */
-    private static readonly MIN_LINES;
 }
 
 declare module "simplicite/namespaces" {
@@ -16076,10 +16418,6 @@ declare module "simplicite/namespaces" {
         ThemeEditor: typeof ThemeEditor;
         /** `Simplicite.UI.View.Template`: template editor (Maker) @hidden */
         Template: typeof TemplateEditor;
-        /** `Simplicite.UI.View.ClientMonitoring`: client monitoring (Maker) @hidden */
-        ClientMonitoring: typeof MonitorClient;
-        /** `Simplicite.UI.View.Monitor`: server monitoring (Maker) @hidden */
-        Monitor: typeof MonitorServer;
     }
 }
 declare global {
@@ -16095,21 +16433,15 @@ declare global {
     const $nav: UINavigator;
     var $root: string;
 }
-interface MakerInterface extends SimpliciteInterface {
-    Diagram: typeof Diagram;
+interface MakerInterface extends ToolsInterface {
     CodeEditor: typeof CodeEditor;
     LSP: typeof LSP;
     UIGit: typeof UIGit;
     Git: typeof Git;
     ThemeEditor: typeof ThemeEditor;
     TemplateEditor: typeof TemplateEditor;
-    UIViewEditor: typeof UIViewEditor;
-    UIViewItemEditor: typeof UIViewItemEditor;
-    MonitorClient: typeof MonitorClient;
-    MonitorServer: typeof MonitorServer;
-    LogViewer: typeof LogViewer;
 }
-/** Simplicite namespace extended with the maker tools (diagram, code editor, git, theme editor...) */
+/** Simplicite namespace extended with the maker tools (code editor, git, theme editor...) */
 declare const SimpliciteMaker: MakerInterface;
 declare global {
     interface Window {
@@ -16163,6 +16495,10 @@ declare class Factory {
     private dist;
     /** Loaded scripts per URL */
     scripts: KeyBoolean;
+    /** Scripts being loaded per URL */
+    private loadingScripts;
+    /** Inline css being loaded per URL */
+    private loadingCss;
     /** Loaded css per URL */
     css: KeyBoolean;
     constructor();
@@ -16247,6 +16583,12 @@ declare class Factory {
      * $factory.loadCSS("/my/style.css").then(() => $console.log("loaded"));
      */
     loadCSS(part: string | LoadPart): Promise<void>;
+    private fetchInlineCSS;
+    /**
+     * Concurrent calls for the same URL share the loading in progress.
+     * The pending entry is removed when done: a failed load can be retried by a later call.
+     */
+    private shareLoading;
     /**
      * Load a disposition resource and replace [ROOT] tokens
      * @param p Parameters
@@ -16267,6 +16609,7 @@ declare class Factory {
      * $factory.loadScript("/my/script.js").then(() => $console.log("loaded"));
      */
     loadScript(part: string | LoadPart): Promise<void>;
+    private fetchScript;
     /**
      * Ordered loading of JS/CSS scripts
      * @param list list of scripts URL (js or css)
@@ -16291,6 +16634,7 @@ declare class Factory {
     private part;
     private _bootstrap?;
     private _quill?;
+    private _quillLoading?;
     private _flatpickr?;
     private _moment?;
     private _hljs?;
@@ -16332,6 +16676,7 @@ declare class Factory {
      * $factory.Quill().then(Q => $console.log(Q));
      */
     Quill(): Promise<typeof Quill>;
+    private loadQuill;
     /**
      * Quill constructor (when loaded first)
      * @example
@@ -16509,7 +16854,14 @@ declare class Factory {
      */
     TypeScript(): Promise<any>;
     /**
-     * Load simplicite maker bundle: API tester, Modeler, Monitoring, Code editor/LSP, Theme editor...
+     * Load simplicite tools bundle: modeler, dashboard editor, log viewer, monitoring, icon picker...
+     * @example
+     * $factory.SimpliciteTools().then(t => $console.log(t));
+     */
+    SimpliciteTools(): Promise<typeof SimpliciteTools>;
+    private _tools?;
+    /**
+     * Load simplicite maker bundle (and the tools): API tester, Code editor/LSP, Theme editor...
      * @example
      * $factory.SimpliciteMaker().then(m => $console.log(m));
      */
@@ -16804,9 +17156,11 @@ declare class UIUtil extends Legacy {
     randomDomId(): string;
     private _domIdSeq;
     /**
-     * Unique DOM ID
+     * Unique DOM ID, in the multiple work-areas mode only: without work-areas (accessibility mode, mobile...)
+     * the id is returned unchanged. For an element repeated in a view (list rows, sub-lists...), derive its id
+     * from the id of an owner that is already unique (list id, row id...).
      * @param id id value to suffix to be unique
-     * @returns The id itself if unique in page, otherwise the id with a suffix `id-<max+1>`
+     * @returns The id itself if unique in page or without work-areas, otherwise the id with a suffix `id-<max+1>`
      * @example
      * const id = $ui.uniqueDomId("my-input");
      */
@@ -16912,18 +17266,18 @@ declare class UIUtil extends Legacy {
      * Open one object definition if granted
      * @param name Object name (Field...)
      * @param id Object id
-     * @param btn true to get only a button access
+     * @param btn true to get only a button access (null when the object is not updatable by the user)
      * @example
      * $ui.gotoDefinition("Field", "12");
      */
     gotoDefinition(name: string, id: string, btn?: boolean): JQuery<HTMLElement> | null | undefined;
     /**
-     * Translate short keys
+     * Translate short keys in the user language (texts KEY_<KEY>, the key itself when not translated)
      * @param keys Ctrl+Shift+Alt+Left...
      * @example
-     * const label = $ui.keysLabel("Ctrl+Shift+Left", "FRA");
+     * const label = $ui.keysLabel("Ctrl+Shift+Left");
      */
-    keysLabel(keys: string, lang?: string): string;
+    keysLabel(keys: string): string;
     /**
      * Set visible field messages and returns other/head messages
      * @param messages Backend messages <code>code:text#level[#field]</code> (or json object)
@@ -17277,7 +17631,7 @@ declare class UISplitter {
     private navId;
     private defaultWorkArea;
     /** Work area min size */
-    readonly MIN_SIZE = 300;
+    readonly MIN_SIZE = 200;
     private autoSave;
     private loading;
     private savePending;
@@ -17430,32 +17784,36 @@ declare class UISplitter {
      * Save the current state (nav stack or work-areas tree) into user's parameter
      * What happens on the next load, per work-area mode x exit type:
      *
-     *   exit type            | mode arg | single work-area | multi work-area
-     *   ---------------------|----------|------------------|-----------------
-     *   logout (Quit)        | "logout" | home page        | restore
-     *   clear cache          | "logout" | home page        | restore
-     *   change user          | "switch" | home page        | restore
-     *   change scope         | "switch" | home page        | restore
-     *   change language      | "save"   | restore          | restore
-     *   reload / F5          | (none)*  | restore          | restore
+     *   exit type                | mode arg  | single work-area | multi work-area
+     *   -------------------------|-----------|------------------|-----------------
+     *   logout (Quit)            | "logout"  | home page        | restore
+     *   clear cache              | "logout"  | home page        | restore
+     *   clear cache in first tab | "home"    | home page        | restore, home page in first tab**
+     *   change user              | "switch"  | home page        | restore
+     *   change scope             | "switch"  | home page        | restore
+     *   change language          | "save"    | restore          | restore
+     *   reload / F5              | (none)*   | restore          | restore
      *
      *   - "restore"   = the saved state is persisted and rebuilt on next load
      *   - "home page" = the saved state is cleared ("empty"), the default home is shown
-     *   - multi work-area mode always restores because the key is per scope + login, so a
+     *   - multi work-area mode restores (except ** below) because the key is per scope + login, so a
      *     user/scope switch finds its own layout again when coming back to it
      *   - every "restore" case is conditioned by the user preference WORKAREA-RESTORE on the
      *     current scope (see restore()): when disabled, the state is always cleared ("empty")
      *   * reload / F5 does not call save() explicitly: it relies on the auto-save
      *     (saveRequest, on every nav change) having kept the parameter up to date
+     *   ** "home" forces the default area: the default tab is saved with the home URL instead of its
+     *      nav, the other tabs and areas are restored
      *
      * @param mode "save" (default, incl. auto-save, page reload and language change) persists
-     *        the current state; "logout" (explicit logout or cache clear) and "switch" (user or
-     *        scope switch) drop it in single work-area mode so the next login lands on the home
-     *        page, but still persist it in multi work-area mode
+     *        the current state; "logout" (explicit logout or cache clear), "home" (home page in the
+     *        default area) and "switch" (user or scope switch) drop it in single work-area mode so the
+     *        next login lands on the home page, but still persist it in multi work-area mode, with
+     *        the home page in the first tab for "home"
      * @example
      * await $view.splitter.save();
      */
-    save(mode?: "save" | "logout" | "switch"): Promise<void>;
+    save(mode?: "save" | "logout" | "home" | "switch"): Promise<void>;
     /**
      * Auto-save request into user's parameter WORKAREA.
      * @example
@@ -17613,6 +17971,21 @@ declare class UISplitter {
      * $view.splitter.activateTab(ctn);
      */
     activateTab(el: AnyContainer): JQuery | undefined;
+    /**
+     * Get the first work-area tab (default area)
+     * @returns the tab .nav-link (empty when the multi work-areas mode is not displayed)
+     * @example
+     * const tab = $view.splitter.getDefaultTab();
+     */
+    getDefaultTab(): JQuery;
+    /**
+     * Is the element in the default work-area tab?
+     * @param el any content element inside the .work-tab-pane, or the tab .nav-link
+     * @returns true when the element belongs to the default tab
+     * @example
+     * const home = $view.splitter.isDefaultTab(ctn);
+     */
+    isDefaultTab(el?: AnyContainer): boolean;
     /**
      * Activate the first work-area tab
      * @example
@@ -17936,7 +18309,8 @@ declare class A11y {
     private static readonly DEFAULT_THEME;
     private static overrides?;
     /**
-     * Restore a11y mode from local preference into $ui.options.a11y.enabled.
+     * Restore a11y mode from local preference into $ui.options.a11y.enabled,
+     * when the users can toggle it (USE_A11Y system parameter, $ui.options.a11y.toggle).
      * Must run before UISplitter.init() and Menu.init(), since both consult
      * A11y.enabled() while building the UI. Called from UIViewer.initMain().
      */
@@ -17951,6 +18325,11 @@ declare class A11y {
      * @returns true if a11y mode is enabled
      */
     static enabled(enable?: boolean): boolean;
+    /**
+     * Empty option of a select labelled "None"
+     * @returns option with an empty value
+     */
+    static emptyOption(): JQuery;
     /**
      * Allows user to toggle a11y mode (config-level switch, distinct from
      * whether it's currently on)
@@ -18322,7 +18701,7 @@ declare class UIViewer {
      * @param options | class name | size in px
      * @param options.size optional icon size (ex: "1rem")
      * @param options.cls optional icon class name (ex: "icon")
-     * @param options.title optional title (default aria-hidden=true)
+     * @param options.title optional title and accessible name (default aria-hidden=true)
      * @example
      * // Font Awesome or Bootstrap icons
      * $view.icon("fas/check", { size: "1.5rem", cls: "text-success", title: "Done" }).appendTo(ctn);
@@ -18337,11 +18716,13 @@ declare class UIViewer {
      * Markdown to HTML
      * @param v Markdown text
      * @param cbk text or HTML compiled with marked plugin
+     * @param label accessible name of the scrollable content
+     * @param noHTML true to display the HTML of the markdown as text (e.g. markdown written by an AI assistant)
      * @example
      * // Rendered markdown with a max height of 10rem
      * $view.markdownToHTML("# Title\nSome **bold** text", 10, (html: JQuery) => $("#doc", ctn).append(html));
      */
-    markdownToHTML(v: string, h: number, cbk?: (html: JQuery) => void, label?: string): Promise<void>;
+    markdownToHTML(v: string, h: number, cbk?: (html: JQuery) => void, label?: string, noHTML?: boolean): Promise<void>;
     /**
      * Find the first .content element if exists in container (or #work)
      * @param ctn container, null = #work
@@ -19070,13 +19451,14 @@ declare class UILoader extends UIUtil {
     /**
      * Save the session
      * @param mode "save" (default, e.g. language change) keeps the current layout / nav;
-     *        "logout" (explicit logout or cache clear) and "switch" (user or scope switch) drop it
-     *        in single work-area mode so the next login lands on the home page, but keep it per
-     *        scope + login in multi work-area mode, to be restored on return
+     *        "logout" (explicit logout or cache clear), "home" (home page in the default area) and
+     *        "switch" (user or scope switch) drop it in single work-area mode so the next login lands
+     *        on the home page, but keep it per scope + login in multi work-area mode, to be restored
+     *        on return, with the home page in the first tab for "home"
      * @example
      * await $ui.saveSession();
      */
-    saveSession(mode?: "save" | "logout" | "switch"): Promise<void>;
+    saveSession(mode?: "save" | "logout" | "home" | "switch"): Promise<void>;
     /**
      * Load the Rendering engine
      * @param name extended engine name (forced to bootstrap5)
@@ -19145,11 +19527,12 @@ declare class UILoader extends UIUtil {
     /**
      * System clear cache
      * @param action Action <code>cc|dc|gc</code> for server, all sessions or granted user
+     * @param ctn optional container of the caller: in the first work-area tab, it returns to the home page
      * @example
      * // Clear the cache of the current user
      * $ui.clearCache("gc");
      */
-    clearCache(action: string): Promise<void>;
+    clearCache(action: string, ctn?: AnyContainer): Promise<void>;
     /**
      * SSE handler for object usage
      * @param d <code>\{ object, action, emitter \}</code>
@@ -19515,8 +19898,8 @@ interface MenuSettings {
     left: {
         /** Left menu is active */
         active: boolean;
-        /** Collapse mode */
-        collapse: "icons-static" | "icons-expand" | "none";
+        /** Collapse mode (default "none") */
+        collapse: "icons-static" | "icons-expand" | "none" | "full";
         /** Search box in menu */
         searchable: boolean;
     };
@@ -19537,7 +19920,9 @@ declare class Menu {
     statusTimer?: number;
     /** Default value to default behavior */
     leftMinified: string;
-    /** Menu settings (default values iso v6.3) */
+    /** Entries with a tooltip static minified menu */
+    private tips?;
+    /** Menu settings (default values) */
     menuSettings: MenuSettings;
     /**
      * Main menu
@@ -19563,6 +19948,7 @@ declare class Menu {
     private itemTop;
     /** Element by id, as a JQuery set */
     private byId;
+    private showList;
     /** Counter of the ids linking toggles to their controlled lists */
     topMenuId: number;
     private hasSubMenu;
@@ -19630,6 +20016,13 @@ declare class Menu {
      */
     isMenuMax(): boolean;
     /**
+     * Is the menu on the left side hidden ? (collapsed with the "full" mode, or mobile menu not shown)
+     * @example
+     * const hidden = $view.menu.isMenuHidden();
+     */
+    isMenuHidden(): boolean;
+    private showHidden;
+    /**
      * Minimize the menu on the left side
      * <ul>
      * <li>displays only domain icons</li>
@@ -19639,6 +20032,7 @@ declare class Menu {
      * $view.menu.menuMin();
      */
     menuMin(): void;
+    private menuTips;
     /**
      * Maximize the menu on the left side
      * <ul>
@@ -21143,7 +21537,7 @@ interface FieldLinkMap {
 }
 /**
  * Field number format
- * - SC = space as thousand separator, dot as decimal separator
+ * - SC = space as thousand separator, comma as decimal separator
  * - DC = dot as thousand separator, comma as decimal separator
  * - CD = comma as thousand separator, dot as decimal separator
  */
@@ -21470,9 +21864,15 @@ declare class ObjectField {
      */
     datetimeToUI(v: string, df?: string, r?: string): string;
     /**
+     * Number format of a language or a number format code
+     * @param lang number format (SC, DC, CD), language (FRA: SC, ENU: CD, other: number format of the user)
+     * @returns SC, DC, CD or undefined (no format)
+     */
+    private numFormatOf;
+    /**
      * Format a float "1234567.8" => FRA or SC: "1 234 567,80000" - ENU or CD: "1,234,567.80000" - DC: "1.234.567,80000"
      * @param v value "1234567.8"
-     * @param lang user language (FRA, ENU) or number format (SC, DC, CD)
+     * @param lang number format (SC, DC, CD) or language (FRA, ENU, other: number format of the user)
      * @param prec precision (ex: 5)
      * @param num simple number = no thousand separator
      * @example
@@ -21520,7 +21920,7 @@ declare class ObjectField {
      * Convert UI float to service format (as string to keep decimal precision)
      * FRA or SC: "1 234 567,80808080808" - ENU or CD: "1,234,567.80808080808" - DC 1.234.567,80808080808 => "1234567.80808080808"
      * @param v UI value
-     * @param lang user language (FRA, ENU) or number format (SC, CD, DC)
+     * @param lang number format (SC, DC, CD) or language (FRA, ENU, other: number format of the user)
      * @example
      * const f = obj.getField("myObjAmount")!;
      * f.toServiceFloat("1 234 567,8", "FRA"); // "1234567.8"
@@ -24323,9 +24723,11 @@ declare class Grant {
     allThemes?: Theme[];
     /** Accessibility mode */
     a11y?: boolean;
-    /** Language */
+    /** Language FRA, ENU, GER... */
     lang: string;
-    /** Preferred language */
+    /** ISO 639-1 code of the language (fr, en, de...) */
+    langiso: string;
+    /** Preferred language FRA, ENU, GER... */
     langpref?: string;
     /** All languages */
     langs?: {
@@ -24336,7 +24738,7 @@ declare class Grant {
     }[];
     /** Date format */
     dateformat: string;
-    /** UTC offset */
+    /** UTC offset (format +02:00) */
     utc?: string;
     /** Timezone */
     usertz?: boolean;
@@ -25618,7 +26020,7 @@ declare class UIEngine extends UIEngineBase implements UIRenders {
     workflow?: Workflow;
     /** Charts renderer */
     charts?: Charts;
-    /** From Maker */
+    /** From Tools */
     diagram?: DiagramEngine;
     /** Internal: waiting an ajax response (server lost) */
     private _waitingAjax?;
@@ -26519,7 +26921,7 @@ interface Font {
 }
 /** Multi work-areas options */
 interface SplitterOptions {
-    /** Multi work-areas mode (default false = mono work area for compat 6.3) */
+    /** Multi work-areas mode (default true, false = mono work area as in 6.3) */
     enabled?: boolean;
     /** Allows user to switch to multi work-areas mode (default true) */
     switchable?: boolean;

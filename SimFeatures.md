@@ -11,6 +11,184 @@
 `SimFeatures` module definition
 ===============================
 
+_Generated on 2026-12-19 22:33:37 by `designer`: technical details shown, constraints and hooks documented (development mode)._
+
+Contents
+--------
+
+* [Class diagram](#class-diagram)
+* [Business models](#business-models)
+* [Domains](#domains)
+* [Groups and rights](#groups-and-rights)
+* [Scopes](#scopes)
+* [Views](#views)
+* [Data volumes](#data-volumes)
+* [Missing translations](#missing-translations)
+* [System parameters](#system-parameters)
+* [`FtActionRedirect` (Action redirect)](#ftactionredirect-action-redirect-business-object-definition)
+* [`FtActions` (Action)](#ftactions-action-business-object-definition)
+* [`FtAttributes` (Attributes)](#ftattributes-attributes-business-object-definition)
+* [`FtCustomUser` (Custom User)](#ftcustomuser-custom-user-business-object-definition)
+* [`FtGuidedObject` (Guided object)](#ftguidedobject-guided-object-business-object-definition)
+* [`FtHistory` (History)](#fthistory-history-business-object-definition)
+* [`FtHistoryHistoric` (Historic)](#fthistoryhistoric-historic-business-object-definition)
+* [`FtListItem` (Lists)](#ftlistitem-lists-business-object-definition)
+* [`FtListOrdering` (List ordering)](#ftlistordering-list-ordering-business-object-definition)
+* [`FtM2m` (N/N)](#ftm2m-nn-business-object-definition)
+* [`FtM2mChild` (Child (many to many))](#ftm2mchild-child-many-to-many-business-object-definition)
+* [`FtNotification` (Notification Tester)](#ftnotification-notification-tester-business-object-definition)
+* [`FtO2mChild` (Child object)](#fto2mchild-child-object-business-object-definition)
+* [`FtObjInlineChild` (Inlined object)](#ftobjinlinechild-inlined-object-business-object-definition)
+* [`FtObjInlineParent` (Parent of inlined object)](#ftobjinlineparent-parent-of-inlined-object-business-object-definition)
+* [`FtPublications` (Publication)](#ftpublications-publication-business-object-definition)
+* [`FtReflexiveMany` (Reflexive item (many))](#ftreflexivemany-reflexive-item-many-business-object-definition)
+* [`FtRelationshipM2m` (Relationship (many to many))](#ftrelationshipm2m-relationship-many-to-many-business-object-definition)
+* [`FtRelationshipO2m` (Relationship (one to many))](#ftrelationshipo2m-relationship-one-to-many-business-object-definition)
+* [`FtRxmLink` (Associated items)](#ftrxmlink-associated-items-business-object-definition)
+* [`FtSearch` (Search)](#ftsearch-search-business-object-definition)
+* [`FtSearchReference` (Reference)](#ftsearchreference-reference-business-object-definition)
+* [`FtSelectObject` (Select object)](#ftselectobject-select-object-business-object-definition)
+* [`FtStates` (States)](#ftstates-states-business-object-definition)
+* [`FtStatesHistoric` (Ft states historic)](#ftstateshistoric-ft-states-historic-business-object-definition)
+* [`FtTag` (Tag)](#fttag-tag-business-object-definition)
+* [`FtTaggedObject` (Tagged object)](#fttaggedobject-tagged-object-business-object-definition)
+* [`FtTask` (Task)](#fttask-task-business-object-definition)
+* [`FtTaskUser` (Task assignment)](#fttaskuser-task-assignment-business-object-definition)
+* [`FtTaskUserFtTaskUserTimesheet` (Task assignment timesheet)](#fttaskuserfttaskusertimesheet-task-assignment-timesheet-business-object-definition)
+* [`FtTgoTag` (Pillbox N/N)](#fttgotag-pillbox-nn-business-object-definition)
+* [External objects](#external-objects)
+* [Shared code](#shared-code)
+
+Class diagram
+-------------
+
+_Each class shows its functional key and its status field. An arrow goes from an object to the object it references, with the cardinalities and the name of the foreign key; a filled diamond on the referenced object means that the referencing records are deleted with it; a hollow triangle points to the inherited object._
+
+```mermaid
+classDiagram
+    class FtActionRedirect {
+        string ftActCode
+        enum ftActState
+    }
+    class FtActions {
+        string ftActCode
+        enum ftActState
+    }
+    class FtAttributes {
+        string ftAttrCode
+    }
+    class FtCustomUser {
+        string usr_login
+    }
+    class FtGuidedObject {
+        string ftGoUserKey
+    }
+    class FtHistory {
+        string ftHistCode
+    }
+    class FtHistoryHistoric {
+        id row_ref_id
+        string ftHistCode
+    }
+    class FtListItem {
+        string ftLstCode
+    }
+    class FtListOrdering {
+        string ftLoLabel
+    }
+    class FtM2m {
+        id ftM2mId
+        id ftM2mcId
+    }
+    class FtM2mChild {
+        string ftM2mcCode
+    }
+    class FtNotification {
+        string ftNtfCode
+    }
+    class FtO2mChild {
+        string ftO2mcCode
+    }
+    class FtObjInlineChild {
+        id ftObjInlineChildParentId
+    }
+    class FtObjInlineParent {
+        string ftObjInlineParentName
+    }
+    class FtPublications {
+        string ftPubCode
+    }
+    class FtReflexiveMany {
+        string ftRxmCode
+    }
+    class FtRelationshipM2m {
+        string ftM2mCode
+    }
+    class FtRelationshipO2m {
+        string ftO2mCode
+    }
+    class FtRxmLink {
+        id ftRxlRxm1
+        id ftRxlRxm2
+    }
+    class FtSearch {
+        string ftSchCode
+    }
+    class FtSearchReference {
+        string ftSrfCode
+    }
+    class FtSelectObject
+    class FtStates {
+        string ftStCode
+        enum ftStState
+    }
+    class FtStatesHistoric {
+        id row_ref_id
+        string ftStCode
+    }
+    class FtTag {
+        string ftTagName
+    }
+    class FtTaggedObject {
+        string ftTgoCode
+    }
+    class FtTask {
+        string ftTskCode
+    }
+    class FtTaskUser {
+        id ftTsuTskId
+        id ftTsuUsrId
+        date ftTsuStartDate
+    }
+    class FtTaskUserFtTaskUserTimesheet {
+        id tsh_parent_id
+        string tsh_year
+        string tsh_month
+        enum ftTshStatus
+    }
+    class FtTgoTag {
+        id ftTgotagTgoId
+        id ftTgotagTagId
+    }
+    FtActions <|-- FtActionRedirect
+    SimpleUser <|-- FtCustomUser
+    FtHistory "1" *-- "*" FtHistoryHistoric : row_ref_id
+    FtRelationshipM2m "1" *-- "*" FtM2m : ftM2mId
+    FtM2mChild "1" *-- "*" FtM2m : ftM2mcId
+    FtRelationshipO2m "1" <-- "*" FtO2mChild : ftO2mcO2mId
+    FtObjInlineParent "1" *-- "*" FtObjInlineChild : ftObjInlineChildParentId
+    FtReflexiveMany "1" *-- "*" FtRxmLink : ftRxlRxm1
+    FtReflexiveMany "1" *-- "*" FtRxmLink : ftRxlRxm2
+    FtSearchReference "0..1" <-- "*" FtSearch : ftSchSrfId
+    FtStates "1" *-- "*" FtStatesHistoric : row_ref_id
+    FtTask "0..1" <-- "*" FtTask : ftTskParentId
+    FtTask "1" *-- "*" FtTaskUser : ftTsuTskId
+    FtCustomUser "1" *-- "*" FtTaskUser : ftTsuUsrId
+    FtTaskUser "1" *-- "*" FtTaskUserFtTaskUserTimesheet : tsh_parent_id
+    FtTaggedObject "1" *-- "*" FtTgoTag : ftTgotagTgoId
+    FtTag "1" *-- "*" FtTgoTag : ftTgotagTagId
+```
+
 Business models
 ---------------
 
@@ -47,13 +225,435 @@ _Domains organize the application's main navigation menu. Each domain groups the
   * `FtListOrdering` _(object)_
   * `FtGuidedObject` _(object)_
   * `FtHistory` _(object)_
-* `FtDomainInline` _(sub-domain of `FtDomain`)_
-  * `FtObjInlineParent` _(object)_
-  * `FtObjInlineChild` _(object)_
-* `FtDomainWidgets` _(sub-domain of `FtDomain`)_
-* `FtDomainTimesheet` _(sub-domain of `FtDomain`)_
-  * `FtTask` _(object)_
-  * `FtTaskUser` _(object)_
+  * `FtDomainInline` _(sub-domain)_
+    * `FtObjInlineParent` _(object)_
+    * `FtObjInlineChild` _(object)_
+  * `FtDomainWidgets` _(sub-domain)_
+  * `FtDomainTimesheet` _(sub-domain)_
+    * `FtTask` _(object)_
+    * `FtTaskUser` _(object)_
+
+Groups and rights
+-----------------
+
+| Group | Description | Included groups |
+|---|---|---|
+| `FT_ADMIN` |  | `NOTI_READER`, `GUIDE_USER` |
+| `FT_READ` |  | `NOTI_READER` |
+| `FT_SECURITY` | Security checks of the platform (Playwright tests) |  |
+
+### Rights on objects
+
+_C = create, R = read, U = update, D = delete._
+
+| Group | `FtActionRedirect` | `FtActions` | `FtAttributes` | `FtCustomUser` | `FtGuidedObject` | `FtHistory` | `FtHistoryHistoric` | `FtListItem` | `FtListOrdering` | `FtM2m` | `FtM2mChild` | `FtNotification` | `FtO2mChild` | `FtObjInlineChild` | `FtObjInlineParent` | `FtPublications` | `FtReflexiveMany` | `FtRelationshipM2m` | `FtRelationshipO2m` | `FtRxmLink` | `FtSearch` | `FtSearchReference` | `FtSecurity` | `FtSelectObject` | `FtStates` | `FtStatesHistoric` | `FtTag` | `FtTaggedObject` | `FtTask` | `FtTaskUser` | `FtTaskUserFtTaskUserTimesheet` | `FtTgoTag` | `RedoLog` |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `FT_ADMIN` | CRUD | CRUD | CRUD | CRUD | CRUD | CRUD | R | CRUD | CRUD | CRUD | CRUD | CRUD | CRUD | CRUD | CRUD | CRUD | CRUD | CRUD | CRUD | CRUD | CRUD | CRUD |  | R | CRUD | R | CRUD | CRUD | CRUD | CRUD | CRUD | CRUD | R |
+| `FT_READ` |  | R | R | R | R | R |  | R | R | R | R | R | R |  |  | R | CRUD | R | R | R | R | R |  | R | R | R | R | R | R | R | CRUD | R |  |
+| `FT_SECURITY` |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | R |  |  |  |  |  |  |  |  |  |  |
+
+### Granted actions and views
+
+| Group | Actions and views |
+|---|---|
+| `FT_ADMIN` | `FtCustomAssociate`, `ActAskFields`, `ActAsync`, `ActConfirmFields`, `ActSimple` |
+| `FT_SECURITY` | `SecCheck` |
+
+Scopes
+------
+
+_A scope is a workspace with its own home page; a user switches between the scopes of their groups._
+
+| Scope | Label | Home page | Themes | Default scope of | Other groups |
+|---|---|---|---|---|---|
+| `SimFeaturesScope` | Features | `SimFeaturesScope` |  | `FT_ADMIN` |  |
+
+Views
+-----
+
+_Home pages and other views of the module, with their blocks in display order._
+
+### `SimFeaturesScope` Features _(Home page)_
+
+### `FtWidgets` Widgets _(Domain page)_
+
+| Block | Type | Content | Filter |
+|---|---|---|---|
+| Widget counters | External page | `FtWidgetCounters` |  |
+| Widget cards | External page | `FtWidgetCards` |  |
+| Widget timeline | External page | `FtWidgetTimeline` |  |
+| Widget accordion | External page | `FtWidgetAccordion` |  |
+| Widget carousel | External page | `FtWidgetCarousel` |  |
+
+Data volumes
+------------
+
+_Records visible to the user who generated this documentation._
+
+| Object | Records |
+|---|---|
+| `FtActionRedirect` | 0 |
+| `FtActions` | 0 |
+| `FtAttributes` | 0 |
+| `FtCustomUser` | 0 |
+| `FtGuidedObject` | 0 |
+| `FtHistory` | 0 |
+| `FtHistoryHistoric` | 0 |
+| `FtListItem` | 0 |
+| `FtListOrdering` | 0 |
+| `FtM2m` | 0 |
+| `FtM2mChild` | 0 |
+| `FtNotification` | 0 |
+| `FtO2mChild` | 0 |
+| `FtObjInlineChild` | 0 |
+| `FtObjInlineParent` | 0 |
+| `FtPublications` | 0 |
+| `FtReflexiveMany` | 0 |
+| `FtRelationshipM2m` | 0 |
+| `FtRelationshipO2m` | 0 |
+| `FtRxmLink` | 0 |
+| `FtSearch` | 0 |
+| `FtSearchReference` | 0 |
+| `FtSelectObject` | 68 |
+| `FtStates` | 0 |
+| `FtStatesHistoric` | 0 |
+| `FtTag` | 0 |
+| `FtTaggedObject` | 0 |
+| `FtTask` | 0 |
+| `FtTaskUser` | 0 |
+| `FtTaskUserFtTaskUserTimesheet` | 0 |
+| `FtTgoTag` | 0 |
+
+Missing translations
+--------------------
+
+_Labels (object and key) and list values (list and code) of the module without a translation in an installed language._
+
+| Item | Missing languages |
+|---|---|
+| `Action/ActAskFields` | SPA, GER, ITA |
+| `Action/ActConfirmFields` | SPA, GER, ITA |
+| `Action/ActSimple` | SPA, GER, ITA |
+| `Action/FT_ACT_STATE-A-B` | SPA, GER, ITA |
+| `Action/FT_ACT_STATE-B-A` | SPA, GER, ITA |
+| `Action/FT_ST_STATE-A-B` | SPA, GER, ITA |
+| `Action/FT_ST_STATE-A-OPTIONAL` | SPA, GER, ITA |
+| `Action/FT_ST_STATE-B-EXCEPTION` | SPA, GER, ITA |
+| `Action/FT_ST_STATE-B-FINAL` | SPA, GER, ITA |
+| `Action/FT_ST_STATE-EXCEPTION-B` | SPA, GER, ITA |
+| `Action/FT_ST_STATE-INITIAL-A` | SPA, GER, ITA |
+| `Action/FT_ST_STATE-OPTIONAL-A` | SPA, GER, ITA |
+| `Action/FT_ST_STATE-OPTIONAL-B` | SPA, GER, ITA |
+| `Action/FT_TSH_STATUS-DRAFT-VALID` | SPA, GER, ITA |
+| `Action/FT_TSH_STATUS-VALID-DRAFT` | SPA, GER, ITA |
+| `Action/FT_TSH_STATUS-VALID-LOCKED` | SPA, GER, ITA |
+| `Action/FtCustomAssociate` | SPA, GER, ITA |
+| `Action/SecCheck` | SPA, GER, ITA |
+| `Bookshelf/B-ftActDocument` | SPA, GER, ITA |
+| `Bookshelf/B-ftActDocument2` | SPA, GER, ITA |
+| `Bookshelf/B-ftActImage` | SPA, GER, ITA |
+| `Bookshelf/B-ftActImage2` | SPA, GER, ITA |
+| `Bookshelf/B-ftAttrDocument` | SPA, GER, ITA |
+| `Bookshelf/B-ftAttrDocumentMultiBox` | SPA, GER, ITA |
+| `Bookshelf/B-ftAttrDocumentMultiList` | SPA, GER, ITA |
+| `Bookshelf/B-ftAttrDocumentName` | SPA, GER, ITA |
+| `Bookshelf/B-ftAttrImage` | SPA, GER, ITA |
+| `Bookshelf/B-ftAttrSignaturePad` | SPA, GER, ITA |
+| `Bookshelf/B-ftHistDocument` | SPA, GER, ITA |
+| `Bookshelf/B-ftHistMultiDoc` | SPA, GER, ITA |
+| `Bookshelf/B-ftLstImage` | SPA, GER, ITA |
+| `Bookshelf/B-ftObjInlineDocMulti` | SPA, GER, ITA |
+| `Bookshelf/B-ftObjInlineDocument` | SPA, GER, ITA |
+| `Bookshelf/B-ftObjInlineImage` | SPA, GER, ITA |
+| `Bookshelf/B-ftPubFile` | SPA, GER, ITA |
+| `Business object/FtActionRedirect` | SPA, GER, ITA |
+| `Business object/FtActions` | SPA, GER, ITA |
+| `Business object/FtAttributes` | SPA, GER, ITA |
+| `Business object/FtCustomUser` | SPA, GER, ITA |
+| `Business object/FtGuidedObject` | SPA, GER, ITA |
+| `Business object/FtHistory` | SPA, GER, ITA |
+| `Business object/FtHistoryHistoric` | SPA, GER, ITA |
+| `Business object/FtListItem` | SPA, GER, ITA |
+| `Business object/FtListOrdering` | SPA, GER, ITA |
+| `Business object/FtM2mChild` | SPA, GER, ITA |
+| `Business object/FtObjInlineChild` | SPA, GER, ITA |
+| `Business object/FtObjInlineParent` | SPA, GER, ITA |
+| `Business object/FtPublications` | SPA, GER, ITA |
+| `Business object/FtReflexiveMany` | SPA, GER, ITA |
+| `Business object/FtRelationshipM2m` | SPA, GER, ITA |
+| `Business object/FtRelationshipO2m` | SPA, GER, ITA |
+| `Business object/FtRxmLink` | SPA, GER, ITA |
+| `Business object/FtSearch` | SPA, GER, ITA |
+| `Business object/FtSearchReference` | SPA, GER, ITA |
+| `Business object/FtSecurity` | SPA, GER, ITA |
+| `Business object/FtSelectObject` | SPA, GER, ITA |
+| `Business object/FtStates` | SPA, GER, ITA |
+| `Business object/FtStatesHistoric` | SPA, GER, ITA |
+| `Business object/FtTaggedObject` | SPA, GER, ITA |
+| `Business object/FtTask` | SPA, GER, ITA |
+| `Business object/FtTaskUser` | SPA, GER, ITA |
+| `Business object/FtTaskUserFtTaskUserTimesheet` | SPA, GER, ITA |
+| `Domain/FtDomain` | SPA, GER, ITA |
+| `Domain/FtDomainInline` | SPA, GER, ITA |
+| `Domain/FtDomainTimesheet` | SPA, GER, ITA |
+| `Domain/FtDomainWidgets` | SPA, GER, ITA |
+| `External object/FtTestMermaid` | SPA, GER, ITA |
+| `External object/FtWidgetAccordion` | SPA, GER, ITA |
+| `External object/FtWidgetCards` | SPA, GER, ITA |
+| `External object/FtWidgetCarousel` | SPA, GER, ITA |
+| `External object/FtWidgetCounters` | SPA, GER, ITA |
+| `External object/FtWidgetTimeline` | SPA, GER, ITA |
+| `Field area/FtActions-1` | SPA, GER, ITA |
+| `Field area/FtAttributes-1` | SPA, GER, ITA |
+| `Field area/FtAttributes-2` | SPA, GER, ITA |
+| `Field area/FtAttributes-3` | SPA, GER, ITA |
+| `Field area/FtAttributes-4` | SPA, GER, ITA |
+| `Field area/FtAttributes-5` | SPA, GER, ITA |
+| `Field area/FtAttributes-6` | SPA, GER, ITA |
+| `Field area/FtAttributes-7` | SPA, GER, ITA |
+| `Field area/FtGuidedObject-1` | SPA, GER, ITA |
+| `Field area/FtHistory-1` | SPA, GER, ITA |
+| `Field area/FtListItem-1` | SPA, GER, ITA |
+| `Field area/FtListOrdering-1` | SPA, GER, ITA |
+| `Field area/FtM2mChild-1` | SPA, GER, ITA |
+| `Field area/FtNotification-1` | SPA, GER, ITA |
+| `Field area/FtO2mChild-1` | SPA, GER, ITA |
+| `Field area/FtObjInlineChild-1` | SPA, GER, ITA |
+| `Field area/FtObjInlineChild-2` | SPA, GER, ITA |
+| `Field area/FtObjInlineParent-1` | SPA, GER, ITA |
+| `Field area/FtPublications-1` | SPA, GER, ITA |
+| `Field area/FtPublications-2` | SPA, GER, ITA |
+| `Field area/FtReflexiveMany-1` | SPA, GER, ITA |
+| `Field area/FtRelationshipM2m-1` | SPA, GER, ITA |
+| `Field area/FtRelationshipO2m-1` | SPA, GER, ITA |
+| `Field area/FtRxmLink-1` | SPA, GER, ITA |
+| `Field area/FtSearch-1` | SPA, GER, ITA |
+| `Field area/FtSearchReference-1` | SPA, GER, ITA |
+| `Field area/FtSecurity-1` | SPA, GER, ITA |
+| `Field area/FtSelectObject-1` | SPA, GER, ITA |
+| `Field area/FtTag-1` | SPA, GER, ITA |
+| `Field area/FtTaggedObject-1` | SPA, GER, ITA |
+| `Field area/FtTask-1` | SPA, GER, ITA |
+| `Field area/FtTask-2` | SPA, GER, ITA |
+| `Field area/FtTaskUser-1` | SPA, GER, ITA |
+| `Field area/FtTaskUser-2` | SPA, GER, ITA |
+| `Field area/zFtStates-1` | SPA, GER, ITA |
+| `Field type/FTATTRVALIDATEDTEXT` | SPA, GER, ITA |
+| `Field/ftActCode` | SPA, GER, ITA |
+| `Field/ftActDate` | SPA, GER, ITA |
+| `Field/ftActDate2` | SPA, GER, ITA |
+| `Field/ftActDocument` | SPA, GER, ITA |
+| `Field/ftActDocument2` | SPA, GER, ITA |
+| `Field/ftActImage` | SPA, GER, ITA |
+| `Field/ftActImage2` | SPA, GER, ITA |
+| `Field/ftActMultiDocs` | SPA, GER, ITA |
+| `Field/ftActState` | SPA, GER, ITA |
+| `Field/ftActUserId` | SPA, GER, ITA |
+| `Field/ftAttrBoolean` | SPA, GER, ITA |
+| `Field/ftAttrBooleanCheckbox` | SPA, GER, ITA |
+| `Field/ftAttrBooleanCombobox` | SPA, GER, ITA |
+| `Field/ftAttrBooleanSlide` | SPA, GER, ITA |
+| `Field/ftAttrCode` | SPA, GER, ITA |
+| `Field/ftAttrColor` | SPA, GER, ITA |
+| `Field/ftAttrDate` | SPA, GER, ITA |
+| `Field/ftAttrDateEnd` | SPA, GER, ITA |
+| `Field/ftAttrDateStart` | SPA, GER, ITA |
+| `Field/ftAttrDateTime` | SPA, GER, ITA |
+| `Field/ftAttrDateTimeToDay` | SPA, GER, ITA |
+| `Field/ftAttrDateTimeToHour` | SPA, GER, ITA |
+| `Field/ftAttrDateTimeToMinute` | SPA, GER, ITA |
+| `Field/ftAttrDateTimeToMonth` | SPA, GER, ITA |
+| `Field/ftAttrDateTimeToYear` | SPA, GER, ITA |
+| `Field/ftAttrDateToMonth` | SPA, GER, ITA |
+| `Field/ftAttrDateToYear` | SPA, GER, ITA |
+| `Field/ftAttrDecimal` | SPA, GER, ITA |
+| `Field/ftAttrDecimalCalculator` | SPA, GER, ITA |
+| `Field/ftAttrDecimalEuro` | SPA, GER, ITA |
+| `Field/ftAttrDecimalMonetary` | SPA, GER, ITA |
+| `Field/ftAttrDecimalPercentage` | SPA, GER, ITA |
+| `Field/ftAttrDecimalProgressBar` | SPA, GER, ITA |
+| `Field/ftAttrDocument` | SPA, GER, ITA |
+| `Field/ftAttrDocumentMultiBox` | SPA, GER, ITA |
+| `Field/ftAttrDocumentMultiList` | SPA, GER, ITA |
+| `Field/ftAttrDocumentName` | SPA, GER, ITA |
+| `Field/ftAttrEmail` | SPA, GER, ITA |
+| `Field/ftAttrEnum` | SPA, GER, ITA |
+| `Field/ftAttrEnumCheckboxHorizontal` | SPA, GER, ITA |
+| `Field/ftAttrEnumCheckboxVertical` | SPA, GER, ITA |
+| `Field/ftAttrEnumMulti` | SPA, GER, ITA |
+| `Field/ftAttrEnumMultiCheckboxHorizontal` | SPA, GER, ITA |
+| `Field/ftAttrEnumMultiCheckboxVertical` | SPA, GER, ITA |
+| `Field/ftAttrEnumMultiPillbox` | SPA, GER, ITA |
+| `Field/ftAttrEnumMultiRadioHorizontal` | SPA, GER, ITA |
+| `Field/ftAttrEnumMultiRadioVertical` | SPA, GER, ITA |
+| `Field/ftAttrEnumPillbox` | SPA, GER, ITA |
+| `Field/ftAttrEnumRadioHorizontal` | SPA, GER, ITA |
+| `Field/ftAttrEnumRadioVertical` | SPA, GER, ITA |
+| `Field/ftAttrExternalFile` | SPA, GER, ITA |
+| `Field/ftAttrGeographicalCoordinates` | SPA, GER, ITA |
+| `Field/ftAttrHtml` | SPA, GER, ITA |
+| `Field/ftAttrHtmlReadOnly` | SPA, GER, ITA |
+| `Field/ftAttrImage` | SPA, GER, ITA |
+| `Field/ftAttrInteger` | SPA, GER, ITA |
+| `Field/ftAttrIntegerEuro` | SPA, GER, ITA |
+| `Field/ftAttrIntegerMonetary` | SPA, GER, ITA |
+| `Field/ftAttrIntegerPercentage` | SPA, GER, ITA |
+| `Field/ftAttrIntegerProgressBar` | SPA, GER, ITA |
+| `Field/ftAttrIntegerSlider` | SPA, GER, ITA |
+| `Field/ftAttrIntegerStars` | SPA, GER, ITA |
+| `Field/ftAttrLongText` | SPA, GER, ITA |
+| `Field/ftAttrLongTextEditor` | SPA, GER, ITA |
+| `Field/ftAttrLongTextGrid` | SPA, GER, ITA |
+| `Field/ftAttrLongTextGridSource` | SPA, GER, ITA |
+| `Field/ftAttrLongTextMarkdown` | SPA, GER, ITA |
+| `Field/ftAttrNotepad` | SPA, GER, ITA |
+| `Field/ftAttrNotepadUserActivities` | SPA, GER, ITA |
+| `Field/ftAttrPassword` | SPA, GER, ITA |
+| `Field/ftAttrPhoneNumber` | SPA, GER, ITA |
+| `Field/ftAttrShortText` | SPA, GER, ITA |
+| `Field/ftAttrSignaturePad` | SPA, GER, ITA |
+| `Field/ftAttrTime` | SPA, GER, ITA |
+| `Field/ftAttrTimeToHour` | SPA, GER, ITA |
+| `Field/ftAttrTimeToMinute` | SPA, GER, ITA |
+| `Field/ftAttrUrl` | SPA, GER, ITA |
+| `Field/ftAttrValidatedText` | SPA, GER, ITA |
+| `Field/ftGoUserKey` | SPA, GER, ITA |
+| `Field/ftHistBoolean` | SPA, GER, ITA |
+| `Field/ftHistCode` | SPA, GER, ITA |
+| `Field/ftHistDateAndTime` | SPA, GER, ITA |
+| `Field/ftHistDecimal` | SPA, GER, ITA |
+| `Field/ftHistDocument` | SPA, GER, ITA |
+| `Field/ftHistEnumeration` | SPA, GER, ITA |
+| `Field/ftHistMultiDoc` | SPA, GER, ITA |
+| `Field/ftHistMultipleEnumeration` | SPA, GER, ITA |
+| `Field/ftLoLabel` | SPA, GER, ITA |
+| `Field/ftLoOrder` | SPA, GER, ITA |
+| `Field/ftLstCode` | SPA, GER, ITA |
+| `Field/ftLstDescription` | SPA, GER, ITA |
+| `Field/ftLstImage` | SPA, GER, ITA |
+| `Field/ftLstOrder` | SPA, GER, ITA |
+| `Field/ftLstType` | SPA, GER, ITA |
+| `Field/ftM2mCode` | SPA, GER, ITA |
+| `Field/ftM2mId` | SPA, GER, ITA |
+| `Field/ftM2mcCode` | SPA, GER, ITA |
+| `Field/ftM2mcId` | SPA, GER, ITA |
+| `Field/ftNtfCode` | SPA, GER, ITA |
+| `Field/ftO2mCode` | SPA, GER, ITA |
+| `Field/ftO2mDescription` | SPA, GER, ITA |
+| `Field/ftO2mcCode` | SPA, GER, ITA |
+| `Field/ftO2mcO2mId` | SPA, GER, ITA |
+| `Field/ftObjInlineChildParentId` | SPA, GER, ITA |
+| `Field/ftObjInlineDateTime` | SPA, GER, ITA |
+| `Field/ftObjInlineDocMulti` | SPA, GER, ITA |
+| `Field/ftObjInlineDocument` | SPA, GER, ITA |
+| `Field/ftObjInlineImage` | SPA, GER, ITA |
+| `Field/ftObjInlineName` | SPA, GER, ITA |
+| `Field/ftObjInlineNumber` | SPA, GER, ITA |
+| `Field/ftObjInlineParentDescription` | SPA, GER, ITA |
+| `Field/ftObjInlineParentName` | SPA, GER, ITA |
+| `Field/ftPubCode` | SPA, GER, ITA |
+| `Field/ftPubFile` | SPA, GER, ITA |
+| `Field/ftPubHtml` | SPA, GER, ITA |
+| `Field/ftRxlRxm1` | SPA, GER, ITA |
+| `Field/ftRxlRxm2` | SPA, GER, ITA |
+| `Field/ftRxmCode` | SPA, GER, ITA |
+| `Field/ftRxmId` | SPA, GER, ITA |
+| `Field/ftSchCode` | SPA, GER, ITA |
+| `Field/ftSchCoordinates` | SPA, GER, ITA |
+| `Field/ftSchDate` | SPA, GER, ITA |
+| `Field/ftSchFormField` | SPA, GER, ITA |
+| `Field/ftSchSrfId` | SPA, GER, ITA |
+| `Field/ftSecCheck` | SPA, GER, ITA |
+| `Field/ftSecCode` | SPA, GER, ITA |
+| `Field/ftSlcField1` | SPA, GER, ITA |
+| `Field/ftSlcField2` | SPA, GER, ITA |
+| `Field/ftSlcFieldDt` | SPA, GER, ITA |
+| `Field/ftSrfCode` | SPA, GER, ITA |
+| `Field/ftStCode` | SPA, GER, ITA |
+| `Field/ftStOrder` | SPA, GER, ITA |
+| `Field/ftStState` | SPA, GER, ITA |
+| `Field/ftTagName` | SPA, GER, ITA |
+| `Field/ftTgoCode` | SPA, GER, ITA |
+| `Field/ftTgoStatus` | SPA, GER, ITA |
+| `Field/ftTgotagTagId` | SPA, GER, ITA |
+| `Field/ftTgotagTgoId` | SPA, GER, ITA |
+| `Field/ftTshStatus` | SPA, GER, ITA |
+| `Field/ftTskCode` | SPA, GER, ITA |
+| `Field/ftTskDescription` | SPA, GER, ITA |
+| `Field/ftTskName` | SPA, GER, ITA |
+| `Field/ftTskParentId` | SPA, GER, ITA |
+| `Field/ftTsuEndDate` | SPA, GER, ITA |
+| `Field/ftTsuStartDate` | SPA, GER, ITA |
+| `Field/ftTsuTime` | SPA, GER, ITA |
+| `Field/ftTsuTskId` | SPA, GER, ITA |
+| `Field/ftTsuUsrId` | SPA, GER, ITA |
+| `Field/ftTsuWorkload` | SPA, GER, ITA |
+| `Field/ftUsrType` | SPA, GER, ITA |
+| `Link/ftRxmId` | FRA, SPA, GER, ITA |
+| `Link/ftTgotagTgoId` | FRA, SPA, GER, ITA |
+| `Object field/FtObjInlineChild ftObjInlineParentName 2` | FRA, SPA, GER, ITA |
+| `Object field/FtRxmLink ftRxmCode 210` | FRA, SPA, GER, ITA |
+| `Object field/FtTask ftTskCode 41` | SPA, GER, ITA |
+| `Object field/FtTask ftTskName 42` | SPA, GER, ITA |
+| `Pivot table/FtAttributesPivot` | SPA, GER, ITA |
+| `FT_ACT_STATE.A` | SPA, GER, ITA |
+| `FT_ACT_STATE.B` | SPA, GER, ITA |
+| `FT_HIST_ENUMERATION.A` | SPA, GER, ITA |
+| `FT_HIST_ENUMERATION.B` | SPA, GER, ITA |
+| `FT_HIST_ENUMERATION.C` | SPA, GER, ITA |
+| `FT_HIST_MULTIPLE_ENUMERATION.A` | SPA, GER, ITA |
+| `FT_HIST_MULTIPLE_ENUMERATION.B` | SPA, GER, ITA |
+| `FT_HIST_MULTIPLE_ENUMERATION.C` | SPA, GER, ITA |
+| `FT_LST_TYPE.A` | SPA, GER, ITA |
+| `FT_LST_TYPE.B` | SPA, GER, ITA |
+| `FT_LST_TYPE.C` | SPA, GER, ITA |
+| `FT_ST_STATE.INITIAL` | SPA, GER, ITA |
+| `FT_ST_STATE.A` | SPA, GER, ITA |
+| `FT_ST_STATE.OPTIONAL` | SPA, GER, ITA |
+| `FT_ST_STATE.B` | SPA, GER, ITA |
+| `FT_ST_STATE.EXCEPTION` | SPA, GER, ITA |
+| `FT_ST_STATE.FINAL` | SPA, GER, ITA |
+| `FT_TSH_STATUS.DRAFT` | SPA, GER, ITA |
+| `FT_TSH_STATUS.VALID` | SPA, GER, ITA |
+| `FT_TSH_STATUS.LOCKED` | SPA, GER, ITA |
+| `FTATTRENUM.A` | SPA, GER, ITA |
+| `FTATTRENUM.B` | SPA, GER, ITA |
+| `FTATTRENUM.C` | SPA, GER, ITA |
+| `FTATTRENUMCHECKBOXHORIZONTAL.A` | SPA, GER, ITA |
+| `FTATTRENUMCHECKBOXHORIZONTAL.B` | SPA, GER, ITA |
+| `FTATTRENUMCHECKBOXHORIZONTAL.C` | SPA, GER, ITA |
+| `FTATTRENUMCHECKBOXVERTICAL.A` | SPA, GER, ITA |
+| `FTATTRENUMCHECKBOXVERTICAL.B` | SPA, GER, ITA |
+| `FTATTRENUMCHECKBOXVERTICAL.C` | SPA, GER, ITA |
+| `FTATTRENUMMULTI.A` | SPA, GER, ITA |
+| `FTATTRENUMMULTI.B` | SPA, GER, ITA |
+| `FTATTRENUMMULTI.C` | SPA, GER, ITA |
+| `FTATTRENUMMULTICHECKBOXHORIZONTAL.A` | SPA, GER, ITA |
+| `FTATTRENUMMULTICHECKBOXHORIZONTAL.B` | SPA, GER, ITA |
+| `FTATTRENUMMULTICHECKBOXHORIZONTAL.C` | SPA, GER, ITA |
+| `FTATTRENUMMULTICHECKBOXVERTICAL.A` | SPA, GER, ITA |
+| `FTATTRENUMMULTICHECKBOXVERTICAL.B` | SPA, GER, ITA |
+| `FTATTRENUMMULTICHECKBOXVERTICAL.C` | SPA, GER, ITA |
+| `FTATTRENUMMULTIPILLBOX.A` | SPA, GER, ITA |
+| `FTATTRENUMMULTIPILLBOX.B` | SPA, GER, ITA |
+| `FTATTRENUMMULTIPILLBOX.C` | SPA, GER, ITA |
+| `FTATTRENUMMULTIRADIOHORIZONTAL.A` | SPA, GER, ITA |
+| `FTATTRENUMMULTIRADIOHORIZONTAL.B` | SPA, GER, ITA |
+| `FTATTRENUMMULTIRADIOHORIZONTAL.C` | SPA, GER, ITA |
+| `FTATTRENUMMULTIRADIOVERTICAL.A` | SPA, GER, ITA |
+| `FTATTRENUMMULTIRADIOVERTICAL.B` | SPA, GER, ITA |
+| `FTATTRENUMMULTIRADIOVERTICAL.C` | SPA, GER, ITA |
+| `FTATTRENUMPILLBOX.A` | SPA, GER, ITA |
+| `FTATTRENUMPILLBOX.B` | SPA, GER, ITA |
+| `FTATTRENUMPILLBOX.C` | SPA, GER, ITA |
+| `FTATTRENUMRADIOHORIZONTAL.A` | SPA, GER, ITA |
+| `FTATTRENUMRADIOHORIZONTAL.B` | SPA, GER, ITA |
+| `FTATTRENUMRADIOHORIZONTAL.C` | SPA, GER, ITA |
+| `FTATTRENUMRADIOVERTICAL.A` | SPA, GER, ITA |
+| `FTATTRENUMRADIOVERTICAL.B` | SPA, GER, ITA |
+| `FTATTRENUMRADIOVERTICAL.C` | SPA, GER, ITA |
+| `FTUSRTYPE.FT_ADMIN` | SPA, GER, ITA |
+| `FTUSRTYPE.FT_READ` | SPA, GER, ITA |
 
 System parameters
 -----------------
@@ -69,22 +669,41 @@ _No description._
 
 **Physical table**: `ft_actions`
 
+* **Functional key**: `ftActCode`
+* **Plural label**: Action redirects
+* **Icon**: `img/system/action_btn`
+* **Inherits from**: `FtActions`
+* **Default sort**: `ftActCode` ascending
+
 ### Fields
 
-| Name                                                         | Type                                     | Column                         | Required | Updatable | Personal | Description                                                                      |
-|--------------------------------------------------------------|------------------------------------------|--------------------------------|----------|-----------|----------|----------------------------------------------------------------------------------|
-| `ftActCode`                                                  | char(100)                                | ft_act_code                    | yes*     |           |          | -                                                                                |
-| `ftActDate`                                                  | date                                     | ft_act_date                    |          | yes       |          | -                                                                                |
-| `ftActDocument`                                              | document                                 | ft_act_document                |          | yes       |          | -                                                                                |
-| `ftActImage`                                                 | image                                    | ft_act_image                   |          | yes       |          | -                                                                                |
-| `ftActState`                                                 | enum(1) using FT_ACT_STATE list          | ft_act_state                   | yes      | yes       |          | -                                                                                |
-| `ftActMultiDocs`                                             | document                                 | ft_act_multi_docs              |          | yes       |          | -                                                                                |
+| Name | Label | Type | Column | Required | Updatable | Personal | Description |
+|---|---|---|---|---|---|---|---|
+| `ftActCode` | Code | char(100) | ft_act_code | yes* |  |  | - |
+| `ftActDate` | Ft act date | date | ft_act_date |  | yes |  | - |
+| `ftActDocument` | Ft act document | document | ft_act_document |  | yes |  | - |
+| `ftActImage` | Ft act image | image | ft_act_image |  | yes |  | - |
+| `ftActState` | Ft act state | enum(1) using FT_ACT_STATE list | ft_act_state | yes | yes |  | - |
+| `ftActMultiDocs` | Multi docs | document | ft_act_multi_docs |  | yes |  | - |
+
+### Field details
+
+* `ftActCode`: in lists
+* `ftActDate`: in lists
+* `ftActDocument`: in lists
+* `ftActImage`: in lists
+* `ftActState`: default `A`, rendering `SB`, in lists
+* `ftActMultiDocs`: rendering `MLST`, in lists
+
+### Form areas
+
+* `FtActions-1` FtActions-1: `ftActCode`, `ftActDate`, `ftActDocument`, `ftActImage`, `ftActState`, `ftActMultiDocs`
 
 ### Enumerations
 
 * `FT_ACT_STATE`
-    - `A` Step A
-    - `B` Step B
+    - `A` Step A _(ENU: A, FRA: Step A)_
+    - `B` Step B _(ENU: B, FRA: Step B)_
 
 ### State transitions (`ftActState`)
 
@@ -92,9 +711,22 @@ _No description._
 stateDiagram-v2
     state "Step A" as A
     state "Step B" as B
-    A --> B
-    B --> A
+    [*] --> A
+    A --> B : Go to B
+    B --> A : Back to A
 ```
+
+| From | To | Button | Groups |
+|---|---|---|---|
+| `A` Step A | `B` Step B | Go to B | `FT_ADMIN` |
+| `B` Step B | `A` Step A | Back to A | `FT_ADMIN` |
+
+### Implemented hooks
+
+* `confirmAction` _(no Javadoc)_
+* `getTargetObject` _(no Javadoc)_
+* `initAction` _(no Javadoc)_
+* `askAction` _(no Javadoc)_
 
 `FtActions` (Action) business object definition
 -----------------------------------------------
@@ -103,22 +735,40 @@ _No description._
 
 **Physical table**: `ft_actions`
 
+* **Functional key**: `ftActCode`
+* **Plural label**: Actions
+* **Icon**: `img/system/action_btn`
+* **Default sort**: `ftActCode` ascending
+
 ### Fields
 
-| Name                                                         | Type                                     | Column                         | Required | Updatable | Personal | Description                                                                      |
-|--------------------------------------------------------------|------------------------------------------|--------------------------------|----------|-----------|----------|----------------------------------------------------------------------------------|
-| `ftActCode`                                                  | char(100)                                | ft_act_code                    | yes*     |           |          | -                                                                                |
-| `ftActDate`                                                  | date                                     | ft_act_date                    |          | yes       |          | -                                                                                |
-| `ftActDocument`                                              | document                                 | ft_act_document                |          | yes       |          | -                                                                                |
-| `ftActImage`                                                 | image                                    | ft_act_image                   |          | yes       |          | -                                                                                |
-| `ftActState`                                                 | enum(1) using FT_ACT_STATE list          | ft_act_state                   | yes      | yes       |          | -                                                                                |
-| `ftActMultiDocs`                                             | document                                 | ft_act_multi_docs              |          | yes       |          | -                                                                                |
+| Name | Label | Type | Column | Required | Updatable | Personal | Description |
+|---|---|---|---|---|---|---|---|
+| `ftActCode` | Code | char(100) | ft_act_code | yes* |  |  | - |
+| `ftActDate` | Ft act date | date | ft_act_date |  | yes |  | - |
+| `ftActDocument` | Ft act document | document | ft_act_document |  | yes |  | - |
+| `ftActImage` | Ft act image | image | ft_act_image |  | yes |  | - |
+| `ftActState` | Ft act state | enum(1) using FT_ACT_STATE list | ft_act_state | yes | yes |  | - |
+| `ftActMultiDocs` | Multi docs | document | ft_act_multi_docs |  | yes |  | - |
+
+### Field details
+
+* `ftActCode`: in lists
+* `ftActDate`: in lists
+* `ftActDocument`: in lists
+* `ftActImage`: in lists
+* `ftActState`: default `A`, rendering `SB`, in lists
+* `ftActMultiDocs`: rendering `MLST`, in lists
+
+### Form areas
+
+* `FtActions-1` FtActions-1: `ftActCode`, `ftActDate`, `ftActDocument`, `ftActImage`, `ftActState`, `ftActMultiDocs`
 
 ### Enumerations
 
 * `FT_ACT_STATE`
-    - `A` Step A
-    - `B` Step B
+    - `A` Step A _(ENU: A, FRA: Step A)_
+    - `B` Step B _(ENU: B, FRA: Step B)_
 
 ### State transitions (`ftActState`)
 
@@ -126,15 +776,24 @@ _No description._
 stateDiagram-v2
     state "Step A" as A
     state "Step B" as B
-    A --> B
-    B --> A
+    [*] --> A
+    A --> B : Go to B
+    B --> A : Back to A
 ```
+
+| From | To | Button | Groups |
+|---|---|---|---|
+| `A` Step A | `B` Step B | Go to B | `FT_ADMIN` |
+| `B` Step B | `A` Step A | Back to A | `FT_ADMIN` |
 
 ### Custom actions
 
-* `ActAskFields`: 
-* `ActAsync`: 
-* `ActConfirmFields`: 
+| Name | Label | Method | Confirmation | Description |
+|---|---|---|---|---|
+| `ActAskFields` | Ask fields | `askAction` | yes |  |
+| `ActAsync` | ActAsync | `asyncAction` | yes |  |
+| `ActConfirmFields` | Confirm with fields | `confirmAction` | yes |  |
+| `ActSimple` | Simple action |  | yes |  |
 
 ### Implemented hooks
 
@@ -142,6 +801,9 @@ stateDiagram-v2
   Redirect hook to FtActionRedirect inherited object 
   to test the redirect feature of actions
   and bulk update/reorder on a list of objects
+* `confirmAction` _(no Javadoc)_
+* `initAction` _(no Javadoc)_
+* `askAction` _(no Javadoc)_
 
 `FtAttributes` (Attributes) business object definition
 ------------------------------------------------------
@@ -150,129 +812,225 @@ Object showcasing all the possible attributes
 
 **Physical table**: `ft_attributes`
 
+* **Functional key**: `ftAttrCode`
+* **Icon**: `img/system/field`
+* **Default sort**: `ftAttrCode` ascending
+
 ### Fields
 
-| Name                                                         | Type                                     | Column                         | Required | Updatable | Personal | Description                                                                      |
-|--------------------------------------------------------------|------------------------------------------|--------------------------------|----------|-----------|----------|----------------------------------------------------------------------------------|
-| `ftAttrCode`                                                 | char(10)                                 | ft_attr_code                   | yes*     | yes       |          | -                                                                                |
-| `ftAttrShortText`                                            | char(255)                                | ft_attr_short_text             |          | yes       |          | -                                                                                |
-| `ftAttrValidatedText`                                        | regexp(250)                              | ft_attr_validated_text         |          | yes       |          | -                                                                                |
-| `ftAttrLongText`                                             | text(4000)                               | ft_attr_long_text              |          | yes       |          | -                                                                                |
-| `ftAttrLongTextEditor`                                       | text(4000)                               | ft_attr_long_text_editor       |          | yes       |          | -                                                                                |
-| `ftAttrLongTextMarkdown`                                     | text(4000)                               | ft_attr_long_text_markdown     |          | yes       |          | -                                                                                |
-| `ftAttrLongTextGrid`                                         | text(4000)                               | ft_attr_long_text_grid         |          | yes       |          | -                                                                                |
-| `ftAttrLongTextGridSource`                                   | text(4000)                               |                                |          |           |          | -                                                                                |
-| `ftAttrHtml`                                                 | html(100000)                             | ft_attr_html                   |          | yes       |          | -                                                                                |
-| `ftAttrInteger`                                              | int(5)                                   | ft_attr_integer                |          | yes       |          | -                                                                                |
-| `ftAttrIntegerMonetary`                                      | int(5)                                   | ft_attr_integer_monetary       |          | yes       |          | -                                                                                |
-| `ftAttrIntegerPercentage`                                    | int(3)                                   | ft_attr_integer_percentage     |          | yes       |          | -                                                                                |
-| `ftAttrIntegerEuro`                                          | int(5)                                   | ft_attr_integer_euro           |          | yes       |          | -                                                                                |
-| `ftAttrIntegerProgressBar`                                   | int(5)                                   | ft_attr_integer_progress_bar   |          | yes       |          | -                                                                                |
-| `ftAttrIntegerStars`                                         | int(1)                                   | ft_attr_integer_stars          |          | yes       |          | -                                                                                |
-| `ftAttrIntegerSlider`                                        | int(2)                                   | ft_attr_integer_slider         |          | yes       |          | -                                                                                |
-| `ftAttrDecimal`                                              | float(10, 2)                             | ft_attr_decimal                |          | yes       |          | -                                                                                |
-| `ftAttrDecimalMonetary`                                      | float(10, 2)                             | ft_attr_decimal_monetary       |          | yes       |          | -                                                                                |
-| `ftAttrDecimalPercentage`                                    | float(6, 4)                              | ft_attr_decimal_percentage     |          | yes       |          | -                                                                                |
-| `ftAttrDecimalEuro`                                          | float(10, 2)                             | ft_attr_decimal_euro           |          | yes       |          | -                                                                                |
-| `ftAttrDecimalProgressBar`                                   | float(15, 4)                             | ft_attr_decimal_progress_bar   |          | yes       |          | -                                                                                |
-| `ftAttrDecimalCalculator`                                    | float(10, 2)                             | ft_attr_decimal_calculator     |          | yes       |          | -                                                                                |
-| `ftAttrDate`                                                 | date                                     | ft_attr_date                   |          | yes       |          | -                                                                                |
-| `ftAttrDateToMonth`                                          | date                                     | ft_attr_date_to_month          |          | yes       |          | -                                                                                |
-| `ftAttrDateToYear`                                           | date                                     | ft_attr_date_to_year           |          | yes       |          | -                                                                                |
-| `ftAttrTime`                                                 | time                                     | ft_attr_time                   |          | yes       |          | -                                                                                |
-| `ftAttrTimeToMinute`                                         | time                                     | ft_attr_time_to_minute         |          | yes       |          | -                                                                                |
-| `ftAttrTimeToHour`                                           | time                                     | ft_attr_time_to_hour           |          | yes       |          | -                                                                                |
-| `ftAttrDateTime`                                             | datetime                                 | ft_attr_date_time              |          | yes       |          | -                                                                                |
-| `ftAttrDateTimeToMinute`                                     | datetime                                 | ft_attr_date_time_to_minute    |          | yes       |          | -                                                                                |
-| `ftAttrDateTimeToHour`                                       | datetime                                 | ft_attr_date_time_to_hour      |          | yes       |          | -                                                                                |
-| `ftAttrDateTimeToDay`                                        | datetime                                 | ft_attr_date_time_to_day       |          | yes       |          | -                                                                                |
-| `ftAttrDateTimeToMonth`                                      | datetime                                 | ft_attr_date_time_to_month     |          | yes       |          | -                                                                                |
-| `ftAttrDateTimeToYear`                                       | datetime                                 | ft_attr_date_time_to_year      |          | yes       |          | -                                                                                |
-| `ftAttrEnum`                                                 | enum(10) using FTATTRENUM list           | ft_attr_enum                   |          | yes       |          | -                                                                                |
-| `ftAttrEnumRadioHorizontal`                                  | enum(3) using FTATTRENUMRADIOHORIZONTAL list | ft_attr_enum_radio_horizontal  |          | yes       |          | -                                                                                |
-| `ftAttrEnumCheckboxHorizontal`                               | enum(3) using FTATTRENUMCHECKBOXHORIZONTAL list | ft_attr_enum_checkbox_horizontal |          | yes       |          | -                                                                                |
-| `ftAttrEnumCheckboxVertical`                                 | enum(3) using FTATTRENUMCHECKBOXVERTICAL list | ft_attr_enum_checkbox_vertical |          | yes       |          | -                                                                                |
-| `ftAttrEnumRadioVertical`                                    | enum(3) using FTATTRENUMRADIOVERTICAL list | ft_attr_enum_radio_vertical    |          | yes       |          | -                                                                                |
-| `ftAttrEnumPillbox`                                          | enum(100) using FTATTRENUMPILLBOX list   | ft_attr_enum_pillbox           |          | yes       |          | -                                                                                |
-| `ftAttrEnumMulti`                                            | multi(100) using FTATTRENUMMULTI list    | ft_attr_enum_multi             |          | yes       |          | -                                                                                |
-| `ftAttrEnumMultiCheckboxHorizontal`                          | multi(5) using FTATTRENUMMULTICHECKBOXHORIZONTAL list | ft_attr_enum_multi_checkbox_horizontal |          | yes       |          | -                                                                                |
-| `ftAttrEnumMultiCheckboxVertical`                            | enum(100) using FTATTRENUMMULTICHECKBOXVERTICAL list | ft_attr_enum_multi_checkbox_vertical |          | yes       |          | -                                                                                |
-| `ftAttrEnumMultiRadioHorizontal`                             | multi(5) using FTATTRENUMMULTIRADIOHORIZONTAL list | ft_attr_enum_multi_radio_horizontal |          | yes       |          | -                                                                                |
-| `ftAttrEnumMultiRadioVertical`                               | enum(3) using FTATTRENUMMULTIRADIOVERTICAL list | ft_attr_enum_multi_radio_vertical |          | yes       |          | -                                                                                |
-| `ftAttrEnumMultiPillbox`                                     | multi(5) using FTATTRENUMMULTIPILLBOX list | ft_attr_enum_multi_pillbox     |          | yes       |          | -                                                                                |
-| `ftAttrBoolean`                                              | boolean                                  | ft_attr_boolean                |          | yes       |          | -                                                                                |
-| `ftAttrBooleanCheckbox`                                      | boolean                                  | ft_attr_boolean_checkbox       |          | yes       |          | -                                                                                |
-| `ftAttrBooleanCombobox`                                      | boolean                                  | ft_attr_boolean_combobox       |          | yes       |          | -                                                                                |
-| `ftAttrBooleanSlide`                                         | boolean                                  | ft_attr_boolean_slide          |          | yes       |          | -                                                                                |
-| `ftAttrDocument`                                             | document                                 | ft_attr_document               |          | yes       |          | -                                                                                |
-| `ftAttrDocumentName`                                         | document                                 | ft_attr_document_name          |          | yes       |          | -                                                                                |
-| `ftAttrDocumentMultiBox`                                     | document                                 | ft_attr_document_multi_box     |          | yes       |          | -                                                                                |
-| `ftAttrDocumentMultiList`                                    | document                                 | ft_attr_document_multi_list    |          | yes       |          | -                                                                                |
-| `ftAttrExternalFile`                                         | extfile(100)                             | ft_attr_external_file          |          | yes       |          | -                                                                                |
-| `ftAttrImage`                                                | image                                    | ft_attr_image                  |          | yes       |          | -                                                                                |
-| `ftAttrUrl`                                                  | url(500)                                 | ft_attr_url                    |          | yes       |          | -                                                                                |
-| `ftAttrEmail`                                                | email(255)                               | ft_attr_email                  |          | yes       |          | -                                                                                |
-| `ftAttrPassword`                                             | password(100)                            | ft_attr_password               |          | yes       |          | -                                                                                |
-| `ftAttrPhoneNumber`                                          | phone(100)                               | ft_attr_phone_number           |          | yes       |          | -                                                                                |
-| `ftAttrColor`                                                | color                                    | ft_attr_color                  |          | yes       |          | -                                                                                |
-| `ftAttrGeographicalCoordinates`                              | geocoords                                | ft_attr_geographical_coordinates |          | yes       |          | -                                                                                |
-| `ftAttrNotepad`                                              | notepad(2147483647)                      | ft_attr_notepad                |          | yes       |          | -                                                                                |
-| `ftAttrNotepadUserActivities`                                | notepad(2147483647)                      | ft_attr_notepad_user_activities |          | yes       |          | -                                                                                |
-| `ftAttrDateStart`                                            | date                                     | ft_attr_date_start             |          | yes       |          | -                                                                                |
-| `ftAttrDateEnd`                                              | date                                     | ft_attr_date_end               |          | yes       |          | -                                                                                |
-| `ftAttrHtmlReadOnly`                                         | html(100000)                             | ft_attr_html_read_only         |          |           |          | -                                                                                |
-| `ftAttrSignaturePad`                                         | image                                    | ft_attr_signature_pad          |          | yes       |          | -                                                                                |
+| Name | Label | Type | Column | Required | Updatable | Personal | Description |
+|---|---|---|---|---|---|---|---|
+| `ftAttrCode` | Code | char(10) | ft_attr_code | yes* | yes |  | - |
+| `ftAttrShortText` | Short Text | char(255) | ft_attr_short_text |  | yes |  | - |
+| `ftAttrValidatedText` | Validated Text | regexp(250) | ft_attr_validated_text |  | yes |  | - |
+| `ftAttrLongText` | Long Text | text(4000) | ft_attr_long_text |  | yes |  | - |
+| `ftAttrLongTextEditor` | Long Text Editor | text(4000) | ft_attr_long_text_editor |  | yes |  | - |
+| `ftAttrLongTextMarkdown` | Long Text Markdown | text(4000) | ft_attr_long_text_markdown |  | yes |  | - |
+| `ftAttrLongTextGrid` | Long Text Grid | text(4000) | ft_attr_long_text_grid |  | yes |  | - |
+| `ftAttrLongTextGridSource` | Long Text Grid Source | text(4000) |  |  |  |  | - |
+| `ftAttrHtml` | Html | html(100000) | ft_attr_html |  | yes |  | - |
+| `ftAttrInteger` | Integer | int(5) | ft_attr_integer |  | yes |  | - |
+| `ftAttrIntegerMonetary` | Integer Monetary | int(5) | ft_attr_integer_monetary |  | yes |  | - |
+| `ftAttrIntegerPercentage` | Integer Percentage | int(3) | ft_attr_integer_percentage |  | yes |  | - |
+| `ftAttrIntegerEuro` | Integer Euro | int(5) | ft_attr_integer_euro |  | yes |  | - |
+| `ftAttrIntegerProgressBar` | Integer Progress Bar | int(5) | ft_attr_integer_progress_bar |  | yes |  | - |
+| `ftAttrIntegerStars` | Integer Stars | int(1) | ft_attr_integer_stars |  | yes |  | - |
+| `ftAttrIntegerSlider` | Integer Slider | int(2) | ft_attr_integer_slider |  | yes |  | - |
+| `ftAttrDecimal` | Decimal | float(10, 2) | ft_attr_decimal |  | yes |  | - |
+| `ftAttrDecimalMonetary` | Decimal Monetary | float(10, 2) | ft_attr_decimal_monetary |  | yes |  | - |
+| `ftAttrDecimalPercentage` | Decimal Percentage | float(6, 4) | ft_attr_decimal_percentage |  | yes |  | - |
+| `ftAttrDecimalEuro` | Decimal Euro | float(10, 2) | ft_attr_decimal_euro |  | yes |  | - |
+| `ftAttrDecimalProgressBar` | Decimal Progress Bar | float(15, 4) | ft_attr_decimal_progress_bar |  | yes |  | - |
+| `ftAttrDecimalCalculator` | Decimal Calculator | float(10, 2) | ft_attr_decimal_calculator |  | yes |  | - |
+| `ftAttrDate` | Date | date | ft_attr_date |  | yes |  | - |
+| `ftAttrDateToMonth` | Date (To Month) | date | ft_attr_date_to_month |  | yes |  | - |
+| `ftAttrDateToYear` | Date (To Year) | date | ft_attr_date_to_year |  | yes |  | - |
+| `ftAttrTime` | Time | time | ft_attr_time |  | yes |  | - |
+| `ftAttrTimeToMinute` | Time (To Minute) | time | ft_attr_time_to_minute |  | yes |  | - |
+| `ftAttrTimeToHour` | Time (To Hour) | time | ft_attr_time_to_hour |  | yes |  | - |
+| `ftAttrDateTime` | Date Time | datetime | ft_attr_date_time |  | yes |  | - |
+| `ftAttrDateTimeToMinute` | Date Time (To Minute) | datetime | ft_attr_date_time_to_minute |  | yes |  | - |
+| `ftAttrDateTimeToHour` | Date Time (To Hour) | datetime | ft_attr_date_time_to_hour |  | yes |  | - |
+| `ftAttrDateTimeToDay` | Date Time (To Day) | datetime | ft_attr_date_time_to_day |  | yes |  | - |
+| `ftAttrDateTimeToMonth` | Date Time (To Month) | datetime | ft_attr_date_time_to_month |  | yes |  | - |
+| `ftAttrDateTimeToYear` | Date Time (To Year) | datetime | ft_attr_date_time_to_year |  | yes |  | - |
+| `ftAttrEnum` | Enum | enum(10) using FTATTRENUM list | ft_attr_enum |  | yes |  | - |
+| `ftAttrEnumRadioHorizontal` | Enum Radio Horizontal | enum(3) using FTATTRENUMRADIOHORIZONTAL list | ft_attr_enum_radio_horizontal |  | yes |  | - |
+| `ftAttrEnumCheckboxHorizontal` | Enum Checkbox Horizontal | enum(3) using FTATTRENUMCHECKBOXHORIZONTAL list | ft_attr_enum_checkbox_horizontal |  | yes |  | - |
+| `ftAttrEnumCheckboxVertical` | Enum Checkbox Vertical | enum(3) using FTATTRENUMCHECKBOXVERTICAL list | ft_attr_enum_checkbox_vertical |  | yes |  | - |
+| `ftAttrEnumRadioVertical` | Enum Radio Vertical | enum(3) using FTATTRENUMRADIOVERTICAL list | ft_attr_enum_radio_vertical |  | yes |  | - |
+| `ftAttrEnumPillbox` | Enum Pillbox | enum(100) using FTATTRENUMPILLBOX list | ft_attr_enum_pillbox |  | yes |  | - |
+| `ftAttrEnumMulti` | Enum Multi | multi(100) using FTATTRENUMMULTI list | ft_attr_enum_multi |  | yes |  | - |
+| `ftAttrEnumMultiCheckboxHorizontal` | Enum Multi Checkbox Horizontal | multi(5) using FTATTRENUMMULTICHECKBOXHORIZONTAL list | ft_attr_enum_multi_checkbox_horizontal |  | yes |  | - |
+| `ftAttrEnumMultiCheckboxVertical` | Enum Multi Checkbox Vertical | enum(100) using FTATTRENUMMULTICHECKBOXVERTICAL list | ft_attr_enum_multi_checkbox_vertical |  | yes |  | - |
+| `ftAttrEnumMultiRadioHorizontal` | Enum Multi Radio Horizontal | multi(5) using FTATTRENUMMULTIRADIOHORIZONTAL list | ft_attr_enum_multi_radio_horizontal |  | yes |  | - |
+| `ftAttrEnumMultiRadioVertical` | Enum Multi Radio Vertical | enum(3) using FTATTRENUMMULTIRADIOVERTICAL list | ft_attr_enum_multi_radio_vertical |  | yes |  | - |
+| `ftAttrEnumMultiPillbox` | Enum Multi Pillbox | multi(5) using FTATTRENUMMULTIPILLBOX list | ft_attr_enum_multi_pillbox |  | yes |  | - |
+| `ftAttrBoolean` | Boolean | boolean | ft_attr_boolean |  | yes |  | - |
+| `ftAttrBooleanCheckbox` | Boolean Checkbox | boolean | ft_attr_boolean_checkbox |  | yes |  | - |
+| `ftAttrBooleanCombobox` | Boolean Combobox | boolean | ft_attr_boolean_combobox |  | yes |  | - |
+| `ftAttrBooleanSlide` | Boolean Slide | boolean | ft_attr_boolean_slide |  | yes |  | - |
+| `ftAttrDocument` | Document | document | ft_attr_document |  | yes |  | - |
+| `ftAttrDocumentName` | Document (Name) | document | ft_attr_document_name |  | yes |  | - |
+| `ftAttrDocumentMultiBox` | Document (Multi, Box) | document | ft_attr_document_multi_box |  | yes |  | - |
+| `ftAttrDocumentMultiList` | Document (Multi, List) | document | ft_attr_document_multi_list |  | yes |  | - |
+| `ftAttrExternalFile` | External File | extfile(100) | ft_attr_external_file |  | yes |  | - |
+| `ftAttrImage` | Image | image | ft_attr_image |  | yes |  | - |
+| `ftAttrUrl` | Url | url(500) | ft_attr_url |  | yes |  | - |
+| `ftAttrEmail` | Email | email(255) | ft_attr_email |  | yes |  | - |
+| `ftAttrPassword` | Password | password(100) | ft_attr_password |  | yes |  | - |
+| `ftAttrPhoneNumber` | Phone Number | phone(100) | ft_attr_phone_number |  | yes |  | - |
+| `ftAttrColor` | Color | color | ft_attr_color |  | yes |  | - |
+| `ftAttrGeographicalCoordinates` | Geographical Coordinates | geocoords | ft_attr_geographical_coordinates |  | yes |  | - |
+| `ftAttrNotepad` | Notepad | notepad(2147483647) | ft_attr_notepad |  | yes |  | - |
+| `ftAttrNotepadUserActivities` | Notepad (User Activities) | notepad(2147483647) | ft_attr_notepad_user_activities |  | yes |  | - |
+| `ftAttrDateStart` | Date start | date | ft_attr_date_start |  | yes |  | - |
+| `ftAttrDateEnd` | Date end | date | ft_attr_date_end |  | yes |  | - |
+| `ftAttrHtmlReadOnly` | Html read only | html(100000) | ft_attr_html_read_only |  |  |  | - |
+| `ftAttrSignaturePad` | Signature pad | image | ft_attr_signature_pad |  | yes |  | - |
+
+### Field details
+
+* `ftAttrCode`: in lists
+* `ftAttrShortText`: in lists
+* `ftAttrValidatedText`: format `^\w+$`, in lists, help: <p>^\w+$</p>
+* `ftAttrLongText`: rendering `COUNT`, in lists
+* `ftAttrLongTextEditor`: rendering `TEXT`, in lists
+* `ftAttrLongTextMarkdown`: rendering `MD`, in lists
+* `ftAttrLongTextGrid`: rendering `GRID`, in lists
+* `ftAttrLongTextGridSource`: calculated `[VALUE:ftAttrLongTextGrid]`, rendering `JSON`
+* `ftAttrHtml`: in lists
+* `ftAttrInteger`: in lists
+* `ftAttrIntegerMonetary`: rendering `MONEY`, in lists
+* `ftAttrIntegerPercentage`: rendering `PRCT`, in lists
+* `ftAttrIntegerEuro`: rendering `EURO`, in lists
+* `ftAttrIntegerProgressBar`: rendering `BAR`, in lists
+* `ftAttrIntegerStars`: rendering `STARS`, in lists
+* `ftAttrIntegerSlider`: rendering `SLIDE`, in lists
+* `ftAttrDecimal`: rendering `NUM`, in lists
+* `ftAttrDecimalMonetary`: rendering `MONEY`, in lists
+* `ftAttrDecimalPercentage`: rendering `PRCT`, in lists
+* `ftAttrDecimalEuro`: rendering `EURO`, in lists
+* `ftAttrDecimalProgressBar`: rendering `BAR`, in lists
+* `ftAttrDecimalCalculator`: rendering `CALC`, in lists
+* `ftAttrDate`: in lists
+* `ftAttrDateToMonth`: rendering `M`, in lists
+* `ftAttrDateToYear`: rendering `Y`, in lists
+* `ftAttrTime`: in lists
+* `ftAttrTimeToMinute`: rendering `I`, in lists
+* `ftAttrTimeToHour`: rendering `H`, in lists
+* `ftAttrDateTime`: in lists
+* `ftAttrDateTimeToMinute`: rendering `I`, in lists
+* `ftAttrDateTimeToHour`: rendering `H`, in lists
+* `ftAttrDateTimeToDay`: rendering `D`, in lists
+* `ftAttrDateTimeToMonth`: rendering `M`, in lists
+* `ftAttrDateTimeToYear`: rendering `Y`, in lists
+* `ftAttrEnum`: rendering `SB`, in lists
+* `ftAttrEnumRadioHorizontal`: rendering `HCB`, in lists
+* `ftAttrEnumCheckboxHorizontal`: rendering `HCB`, in lists
+* `ftAttrEnumCheckboxVertical`: rendering `VCB`, in lists
+* `ftAttrEnumRadioVertical`: rendering `VCB`, in lists
+* `ftAttrEnumPillbox`: rendering `PB`, in lists
+* `ftAttrEnumMulti`: rendering `SB`, in lists
+* `ftAttrEnumMultiCheckboxHorizontal`: rendering `HCB`, in lists
+* `ftAttrEnumMultiCheckboxVertical`: rendering `VCB`, in lists
+* `ftAttrEnumMultiRadioHorizontal`: rendering `HCB`, in lists
+* `ftAttrEnumMultiRadioVertical`: rendering `VCB`, in lists
+* `ftAttrEnumMultiPillbox`: rendering `PB`, in lists
+* `ftAttrBoolean`: rendering `RADIO`, in lists
+* `ftAttrBooleanCheckbox`: rendering `CHECK`, in lists
+* `ftAttrBooleanCombobox`: rendering `COMBO`, in lists
+* `ftAttrBooleanSlide`: rendering `SLIDE`, in lists
+* `ftAttrDocument`: rendering `ICON`, in lists
+* `ftAttrDocumentName`: rendering `NAME`, in lists
+* `ftAttrDocumentMultiBox`: rendering `MBOX`, in lists
+* `ftAttrDocumentMultiList`: rendering `MLST`, in lists
+* `ftAttrExternalFile`: in lists
+* `ftAttrImage`: in lists
+* `ftAttrUrl`: in lists
+* `ftAttrEmail`: in lists
+* `ftAttrPassword`: in lists
+* `ftAttrPhoneNumber`: in lists
+* `ftAttrColor`: in lists
+* `ftAttrGeographicalCoordinates`: default `48.8753213,2.3455624`, in lists
+* `ftAttrNotepad`: in lists
+* `ftAttrNotepadUserActivities`: rendering `ACT`, in lists
+* `ftAttrDateStart`: in lists
+* `ftAttrDateEnd`: in lists
+* `ftAttrHtmlReadOnly`: in lists
+* `ftAttrSignaturePad`: rendering `SIGNI`, in lists
+
+### Form areas
+
+* `FtAttributes-1` FtAttributes-1: 
+* `FtAttributes-2` Text: `ftAttrCode`, `ftAttrShortText`, `ftAttrValidatedText`, `ftAttrLongText`, `ftAttrLongTextEditor`, `ftAttrLongTextMarkdown`, `ftAttrLongTextGrid`, `ftAttrLongTextGridSource`, `ftAttrHtml`, `ftAttrHtmlReadOnly`
+* `FtAttributes-3` Numbers: `ftAttrInteger`, `ftAttrIntegerMonetary`, `ftAttrIntegerPercentage`, `ftAttrIntegerEuro`, `ftAttrIntegerProgressBar`, `ftAttrIntegerStars`, `ftAttrIntegerSlider`, `ftAttrDecimal`, `ftAttrDecimalMonetary`, `ftAttrDecimalPercentage`, `ftAttrDecimalEuro`, `ftAttrDecimalProgressBar`, `ftAttrDecimalCalculator`
+* `FtAttributes-4` Date & Time: `ftAttrDate`, `ftAttrDateToMonth`, `ftAttrDateToYear`, `ftAttrTime`, `ftAttrTimeToMinute`, `ftAttrTimeToHour`, `ftAttrDateTime`, `ftAttrDateTimeToMinute`, `ftAttrDateTimeToHour`, `ftAttrDateTimeToDay`, `ftAttrDateTimeToMonth`, `ftAttrDateTimeToYear`, `ftAttrDateStart`, `ftAttrDateEnd`
+* `FtAttributes-5` Lists: `ftAttrEnum`, `ftAttrEnumRadioHorizontal`, `ftAttrEnumCheckboxHorizontal`, `ftAttrEnumCheckboxVertical`, `ftAttrEnumRadioVertical`, `ftAttrEnumPillbox`, `ftAttrEnumMulti`, `ftAttrEnumMultiCheckboxHorizontal`, `ftAttrEnumMultiCheckboxVertical`, `ftAttrEnumMultiRadioHorizontal`, `ftAttrEnumMultiRadioVertical`, `ftAttrEnumMultiPillbox`, `ftAttrBoolean`, `ftAttrBooleanCheckbox`, `ftAttrBooleanCombobox`, `ftAttrBooleanSlide`
+* `FtAttributes-6` Files: `ftAttrDocument`, `ftAttrDocumentName`, `ftAttrDocumentMultiBox`, `ftAttrDocumentMultiList`, `ftAttrExternalFile`, `ftAttrImage`, `ftAttrSignaturePad`
+* `FtAttributes-7` Special Fields: `ftAttrUrl`, `ftAttrEmail`, `ftAttrPassword`, `ftAttrPhoneNumber`, `ftAttrColor`, `ftAttrGeographicalCoordinates`, `ftAttrNotepad`, `ftAttrNotepadUserActivities`
 
 ### Enumerations
 
 * `FTATTRENUM`
-    - `A` code A
-    - `B` code B
-    - `C` code C
+    - `A` code A _(ENU: A, FRA: A)_
+    - `B` code B _(ENU: B, FRA: B)_
+    - `C` code C _(ENU: C, FRA: C)_
 * `FTATTRENUMRADIOHORIZONTAL`
-    - `A` code A
-    - `B` code B
-    - `C` code C
+    - `A` code A _(ENU: A, FRA: A)_
+    - `B` code B _(ENU: B, FRA: B)_
+    - `C` code C _(ENU: C, FRA: C)_
 * `FTATTRENUMCHECKBOXHORIZONTAL`
-    - `A` code A
-    - `B` code B
-    - `C` code C
+    - `A` code A _(ENU: A, FRA: A)_
+    - `B` code B _(ENU: B, FRA: B)_
+    - `C` code C _(ENU: C, FRA: C)_
 * `FTATTRENUMCHECKBOXVERTICAL`
-    - `A` code A
-    - `B` code B
-    - `C` code C
+    - `A` code A _(ENU: A, FRA: A)_
+    - `B` code B _(ENU: B, FRA: B)_
+    - `C` code C _(ENU: C, FRA: C)_
 * `FTATTRENUMRADIOVERTICAL`
-    - `A` code A
-    - `B` code B
-    - `C` code C
+    - `A` code A _(ENU: A, FRA: A)_
+    - `B` code B _(ENU: B, FRA: B)_
+    - `C` code C _(ENU: C, FRA: C)_
 * `FTATTRENUMPILLBOX`
-    - `A` code A
-    - `B` code B
-    - `C` code C
+    - `A` code A _(ENU: A, FRA: A)_
+    - `B` code B _(ENU: B, FRA: B)_
+    - `C` code C _(ENU: C, FRA: C)_
 * `FTATTRENUMMULTI`
-    - `A` code A
-    - `B` code B
-    - `C` code C
+    - `A` code A _(ENU: A, FRA: A)_
+    - `B` code B _(ENU: B, FRA: B)_
+    - `C` code C _(ENU: C, FRA: C)_
 * `FTATTRENUMMULTICHECKBOXHORIZONTAL`
-    - `A` code A
-    - `B` code B
-    - `C` code C
+    - `A` code A _(ENU: A, FRA: A)_
+    - `B` code B _(ENU: B, FRA: B)_
+    - `C` code C _(ENU: C, FRA: C)_
 * `FTATTRENUMMULTICHECKBOXVERTICAL`
-    - `A` code A
-    - `B` code B
-    - `C` code C
+    - `A` code A _(ENU: A, FRA: A)_
+    - `B` code B _(ENU: B, FRA: B)_
+    - `C` code C _(ENU: C, FRA: C)_
 * `FTATTRENUMMULTIRADIOHORIZONTAL`
-    - `A` code A
-    - `B` code B
-    - `C` code C
+    - `A` code A _(ENU: A, FRA: A)_
+    - `B` code B _(ENU: B, FRA: B)_
+    - `C` code C _(ENU: C, FRA: C)_
 * `FTATTRENUMMULTIRADIOVERTICAL`
-    - `A` code A
-    - `B` code B
-    - `C` code C
+    - `A` code A _(ENU: A, FRA: A)_
+    - `B` code B _(ENU: B, FRA: B)_
+    - `C` code C _(ENU: C, FRA: C)_
 * `FTATTRENUMMULTIPILLBOX`
-    - `A` code A
-    - `B` code B
-    - `C` code C
+    - `A` code A _(ENU: A, FRA: A)_
+    - `B` code B _(ENU: B, FRA: B)_
+    - `C` code C _(ENU: C, FRA: C)_
+
+### Pivot tables
+
+| Name | Label | Rows | Columns | Values |
+|---|---|---|---|---|
+| `FtAttributesPivot` | Attributes pivot | `ftAttrEnum` | `ftAttrBoolean` | sum of `ftAttrInteger` _(bar chart)_ |
+
+### Implemented hooks
+
+* `initUpdate` _(no Javadoc)_
+* `preSave` _(no Javadoc)_
 
 `FtCustomUser` (Custom User) business object definition
 -------------------------------------------------------
@@ -281,50 +1039,103 @@ _No description._
 
 **Physical table**: `m_user`
 
+* **Functional key**: `usr_login`
+* **Plural label**: Custom Users
+* **Icon**: `img/color/female_user`
+* **Inherits from**: `SimpleUser`
+* **Search filter**: `ft_usr_type is not null`
+* **Default sort**: `usr_login` ascending
+
 ### Relationships
 
 * Belongs to **ViewHome** via `usr_home_id` (optional)
 * Belongs to **Scope** via `usr_scope_id` (optional)
-* Has many **FtTaskUser** via `ftTsuUsrId` [on delete: cascade, visible]
+* Has many **FtTaskUser** via `ftTsuUsrId` [on delete: cascade, visible, panel "Task assignments"]
 
 ### Fields
 
-| Name                                                         | Type                                     | Column                         | Required | Updatable | Personal | Description                                                                      |
-|--------------------------------------------------------------|------------------------------------------|--------------------------------|----------|-----------|----------|----------------------------------------------------------------------------------|
-| **`usr_home_id`** link to **`ViewHome`**                     | id                                       | usr_home_id                    |          | yes       |          | Deprecated / use usr_scope_id.viw_home_id                                        |
-| **`usr_scope_id`** link to **`Scope`**                       | id                                       | usr_scope_id                   |          | yes       |          | -                                                                                |
-| _`viw_name`_                                                 | _char(100)_                              | _viw_name_                     |          |           |          | _-_                                                                              |
-| _`sco_name`_                                                 | _char(100)_                              | _sco_name_                     |          |           |          | _-_                                                                              |
-| _`sco_home_id`_                                              | _id_                                     | _sco_home_id_                  |          |           |          | _-_                                                                              |
-| _`viw_name`_                                                 | _char(100)_                              | _viw_name_                     |          |           |          | _-_                                                                              |
-| _`mdl_name`_                                                 | _regexp(100)_                            | _mdl_name_                     |          |           |          | _Module name_                                                                    |
-| `usr_image_id`                                               | image                                    | usr_image_id                   |          | yes       | yes      | Picture                                                                          |
-| `usr_login`                                                  | regexp(100)                              | usr_login                      | yes*     | yes       | yes      | Login                                                                            |
-| `usr_first_name`                                             | char(50)                                 | usr_first_name                 |          | yes       | yes      | First name                                                                       |
-| `usr_last_name`                                              | char(50)                                 | usr_last_name                  |          | yes       | yes      | Last name                                                                        |
-| `usr_lang`                                                   | enum(3) using LANG list                  | usr_lang                       | yes      | yes       | yes      | Language                                                                         |
-| `usr_email`                                                  | email(100)                               | usr_email                      |          | yes       | yes      | Email address                                                                    |
-| `usr_cell_num`                                               | phone(20)                                | usr_cell_num                   |          | yes       | yes      | Mobile/cellular phone number                                                     |
-| `usr_active`                                                 | enum(1) using USER_STATUS list           | usr_active                     |          | yes       |          | -                                                                                |
-| `ftUsrType`                                                  | enum(10) using FTUSRTYPE list            | ft_usr_type                    | yes      | yes       |          | -                                                                                |
+| Name | Label | Type | Column | Required | Updatable | Personal | Description |
+|---|---|---|---|---|---|---|---|
+| **`usr_home_id`** link to **`ViewHome`** | Home page | id | usr_home_id |  | yes |  | Deprecated / use usr_scope_id.viw_home_id |
+| **`usr_scope_id`** link to **`Scope`** | Scope | id | usr_scope_id |  | yes |  | - |
+| _`viw_name`_ | _Home page Name_ | _char(100)_ | _viw_name_ |  |  |  | _-_ |
+| _`sco_name`_ | _Scope_ | _char(100)_ | _sco_name_ |  |  |  | _-_ |
+| _`sco_home_id`_ | _Scope Home page_ | _id_ | _sco_home_id_ |  |  |  | _-_ |
+| _`viw_name`_ | _Scope home_ | _char(100)_ | _viw_name_ |  |  |  | _-_ |
+| _`mdl_name`_ | _Module Name_ | _regexp(100)_ | _mdl_name_ |  |  |  | _Module name_ |
+| `usr_image_id` | Picture | image | usr_image_id |  | yes | yes | Picture |
+| `usr_login` | Login | regexp(100) | usr_login | yes* | yes | yes | Login |
+| `usr_first_name` | First name | char(50) | usr_first_name |  | yes | yes | First name |
+| `usr_last_name` | Name | char(50) | usr_last_name |  | yes | yes | Last name |
+| `usr_lang` | Language | enum(3) using LANG list | usr_lang | yes | yes | yes | Language |
+| `usr_email` | Email | email(100) | usr_email |  | yes | yes | Email address |
+| `usr_cell_num` | Cellular phone | phone(20) | usr_cell_num |  | yes | yes | Mobile/cellular phone number |
+| `usr_active` | Active | enum(1) using USER_STATUS list | usr_active |  | yes |  | - |
+| `ftUsrType` | Type | enum(10) using FTUSRTYPE list | ft_usr_type | yes | yes |  | - |
+
+### Field details
+
+* `usr_home_id`: hidden
+* `usr_scope_id`: in lists
+* `usr_image_id`: rendering `PICTU`, hidden
+* `usr_login`: format `^\w+([\.\+-]?\w+)*(@\w+([\.-]?\w+)*(\.\w{2,})+)*$`, in lists
+* `usr_first_name`: hidden
+* `usr_last_name`: hidden
+* `usr_lang`: default `[LANG]`, rendering `SB`, hidden
+* `usr_email`: in lists
+* `usr_cell_num`: hidden
+* `usr_active`: default `0`, rendering `SB`, hidden, help: An inactive user cannot connect
+* `ftUsrType`: default `FT_ADMIN`, rendering `SB`, in lists
 
 ### Enumerations
 
 * `LANG`
-    - `ENU` English language
-    - `FRA` French language
-    - `ESP` Spanish language
-    - `GER` German language
-    - `ITA` Italian language
-    - `POR` Portuguese language
+    - `ENU` English language _(ENU: English, FRA: Anglais, GER: Englisch, ITA: Inglese, SPA: Inglés)_
+    - `FRA` French language _(ENU: French, FRA: Français, GER: Französisch, ITA: Francese, SPA: Francés)_
+    - `SPA` Spanish language _(ENU: Spanish, FRA: Espagnol, GER: Spanisch, ITA: Spagnolo, POR: Espanhol, SPA: Español)_
+    - `GER` German language _(ENU: German, FRA: Allemand, GER: Deutsch, POR: Alemão)_
+    - `ITA` Italian language _(ENU: Italian, FRA: Italien, GER: Italienisch, ITA: Italiano, POR: Italiano)_
 * `USER_STATUS`
-    - `0` Inactive
-    - `1` Active
-    - `2` Pending
-    - `3` Web services only
+    - `0` Inactive _(ENU: Inactive, FRA: Inactif, GER: Inaktiv, ITA: Inattivo, SPA: Inactivo)_
+    - `1` Active _(ENU: Active, FRA: Actif, GER: Aktiv, ITA: Attivo, SPA: Activo)_
+    - `2` Pending _(ENU: Pending, FRA: En attente, GER: Ausstehend, ITA: In attesa, SPA: Pendiente)_
+    - `3` Web services only _(ENU: Web services only, FRA: Web services seulement, GER: Nur Webservices, ITA: Solo web service, SPA: Solo servicios web)_
 * `FTUSRTYPE`
-    - `FT_ADMIN` SimFeatures Admin
-    - `FT_READ` SimFeatures Reader
+    - `FT_ADMIN` SimFeatures Admin _(ENU: SimFeatures Admin, FRA: Admin SimFeatures)_
+    - `FT_READ` SimFeatures Reader _(ENU: SimFeatures Reader, FRA: Lecteur SimFeatures)_
+
+### Implemented hooks
+
+* `preValidate` _(no Javadoc)_
+* `postLoad` _(no Javadoc)_
+* `postSave` _(no Javadoc)_
+* `totpQRCode` _(no Javadoc)_
+* `anonymize` _(no Javadoc)_
+* `resetPassword` _(no Javadoc)_
+* `createUserToken` _(no Javadoc)_
+* `deletePrefs` _(no Javadoc)_
+* `isActionEnable` _(no Javadoc)_
+* `initUpdateAll` _(no Javadoc)_
+* `isDeleteEnable` _(no Javadoc)_
+* `postValidate` _(no Javadoc)_
+* `isCopyEnable` _(no Javadoc)_
+* `getUserKeyLabel` _(no Javadoc)_
+* `getMappedFilePath` _(no Javadoc)_
+* `initCreate` _(no Javadoc)_
+* `initUpdate` _(no Javadoc)_
+* `preDelete` _(no Javadoc)_
+* `initCopy` _(no Javadoc)_
+* `postCreate` _(no Javadoc)_
+* `postDelete` _(no Javadoc)_
+* `canReference` _(no Javadoc)_
+* `isUpdateEnable` _(no Javadoc)_
+* `getMappedExportPath` _(no Javadoc)_
+* `preSearch` _(no Javadoc)_
+* `postSearch` _(no Javadoc)_
+* `preCreate` _(no Javadoc)_
+* `preUpdate` _(no Javadoc)_
+* `postSelect` _(no Javadoc)_
+* `postUpdate` _(no Javadoc)_
 
 `FtGuidedObject` (Guided object) business object definition
 -----------------------------------------------------------
@@ -333,11 +1144,23 @@ _No description._
 
 **Physical table**: `ft_guided_object`
 
+* **Functional key**: `ftGoUserKey`
+* **Icon**: `img/color/helping_hand`
+* **Default sort**: `ftGoUserKey` ascending
+
 ### Fields
 
-| Name                                                         | Type                                     | Column                         | Required | Updatable | Personal | Description                                                                      |
-|--------------------------------------------------------------|------------------------------------------|--------------------------------|----------|-----------|----------|----------------------------------------------------------------------------------|
-| `ftGoUserKey`                                                | char(100)                                | ft_go_user_key                 | yes*     | yes       |          | -                                                                                |
+| Name | Label | Type | Column | Required | Updatable | Personal | Description |
+|---|---|---|---|---|---|---|---|
+| `ftGoUserKey` | User key | char(100) | ft_go_user_key | yes* | yes |  | - |
+
+### Field details
+
+* `ftGoUserKey`: in lists
+
+### Form areas
+
+* `FtGuidedObject-1` FtGuidedObject-1: `ftGoUserKey`
 
 `FtHistory` (History) business object definition
 ------------------------------------------------
@@ -346,33 +1169,52 @@ History object
 
 **Physical table**: `ft_history`
 
+* **Functional key**: `ftHistCode`
+* **Icon**: `img/color/code_fork`
+* **History**: `FtHistoryHistoric`
+
 ### Relationships
 
-* Has many **FtHistoryHistoric** via `row_ref_id` [on delete: cascade, visible]
+* Has many **FtHistoryHistoric** via `row_ref_id` [on delete: cascade, visible, panel "Historic"]
 
 ### Fields
 
-| Name                                                         | Type                                     | Column                         | Required | Updatable | Personal | Description                                                                      |
-|--------------------------------------------------------------|------------------------------------------|--------------------------------|----------|-----------|----------|----------------------------------------------------------------------------------|
-| `ftHistCode`                                                 | char(100)                                | ft_hist_code                   | yes*     |           |          | -                                                                                |
-| `ftHistDecimal`                                              | float(100, 2)                            | ft_hist_decimal                |          | yes       |          | -                                                                                |
-| `ftHistDateAndTime`                                          | datetime                                 | ft_hist_date_and_time          |          | yes       |          | -                                                                                |
-| `ftHistEnumeration`                                          | enum(100) using FT_HIST_ENUMERATION list | ft_hist_enumeration            |          | yes       |          | -                                                                                |
-| `ftHistMultipleEnumeration`                                  | multi(100) using FT_HIST_MULTIPLE_ENUMERATION list | ft_hist_multiple_enumeration   |          | yes       |          | -                                                                                |
-| `ftHistBoolean`                                              | boolean                                  | ft_hist_boolean                |          | yes       |          | -                                                                                |
-| `ftHistDocument`                                             | document                                 | ft_hist_document               |          | yes       |          | -                                                                                |
-| `ftHistMultiDoc`                                             | document                                 | ft_hist_multi_doc              |          | yes       |          | -                                                                                |
+| Name | Label | Type | Column | Required | Updatable | Personal | Description |
+|---|---|---|---|---|---|---|---|
+| `ftHistCode` | Code | char(100) | ft_hist_code | yes* |  |  | - |
+| `ftHistDecimal` | Decimal | float(100, 2) | ft_hist_decimal |  | yes |  | - |
+| `ftHistDateAndTime` | Date and time | datetime | ft_hist_date_and_time |  | yes |  | - |
+| `ftHistEnumeration` | Enumeration | enum(100) using FT_HIST_ENUMERATION list | ft_hist_enumeration |  | yes |  | - |
+| `ftHistMultipleEnumeration` | Multiple enumeration | multi(100) using FT_HIST_MULTIPLE_ENUMERATION list | ft_hist_multiple_enumeration |  | yes |  | - |
+| `ftHistBoolean` | Boolean | boolean | ft_hist_boolean |  | yes |  | - |
+| `ftHistDocument` | Document | document | ft_hist_document |  | yes |  | - |
+| `ftHistMultiDoc` | Multi-doc | document | ft_hist_multi_doc |  | yes |  | - |
+
+### Field details
+
+* `ftHistCode`: in lists
+* `ftHistDecimal`: in lists
+* `ftHistDateAndTime`: in lists
+* `ftHistEnumeration`: rendering `SB`, in lists
+* `ftHistMultipleEnumeration`: rendering `HCB`, in lists
+* `ftHistBoolean`: rendering `RADIO`, in lists
+* `ftHistDocument`: in lists
+* `ftHistMultiDoc`: rendering `MBOX`, in lists
+
+### Form areas
+
+* `FtHistory-1` FtHistory-1: `ftHistCode`, `ftHistDecimal`, `ftHistDateAndTime`, `ftHistEnumeration`, `ftHistMultipleEnumeration`, `ftHistBoolean`, `ftHistDocument`, `ftHistMultiDoc`
 
 ### Enumerations
 
 * `FT_HIST_ENUMERATION`
-    - `A` code A
-    - `B` code B
-    - `C` code C
+    - `A` code A _(ENU: A, FRA: A)_
+    - `B` code B _(ENU: B, FRA: B)_
+    - `C` code C _(ENU: C, FRA: C)_
 * `FT_HIST_MULTIPLE_ENUMERATION`
-    - `A` code A
-    - `B` code B
-    - `C` code C
+    - `A` code A _(ENU: A, FRA: A)_
+    - `B` code B _(ENU: B, FRA: B)_
+    - `C` code C _(ENU: C, FRA: C)_
 
 `FtHistoryHistoric` (Historic) business object definition
 ---------------------------------------------------------
@@ -381,36 +1223,57 @@ _No description._
 
 **Physical table**: `ft_history_hist`
 
+* **Functional key**: `ftHistCode`, `row_ref_id`
+* **Icon**: `icon/color/hist`
+* **Default sort**: `row_ref_id` ascending
+
 ### Relationships
 
 * Belongs to **FtHistory** via `row_ref_id` (required) — on parent delete: cascade
 
 ### Fields
 
-| Name                                                         | Type                                     | Column                         | Required | Updatable | Personal | Description                                                                      |
-|--------------------------------------------------------------|------------------------------------------|--------------------------------|----------|-----------|----------|----------------------------------------------------------------------------------|
-| **`row_ref_id`** link to **`FtHistory`**                     | id                                       | row_ref_id                     | yes*     |           |          | Record row ID                                                                    |
-| _`ftHistCode`_                                               | _char(100)_                              | _ft_hist_code_                 |          |           |          | _-_                                                                              |
-| `row_diff`                                                   | html(2000000)                            |                                |          |           |          | Computed differences between a row and its previous sibling row of the same object.<br/><br/>To enable it:<br/>- add the `row_diff` field to the object<br/>- call `setRowDiff(true)` in `postLoad`<br/><br/>It is enabled by default on the history panel of the parent object. |
-| `ftHistCode`                                                 | char(100)                                | ft_hist_code                   | yes*     |           |          | -                                                                                |
-| `ftHistDecimal`                                              | float(100, 2)                            | ft_hist_decimal                |          | yes       |          | -                                                                                |
-| `ftHistDateAndTime`                                          | datetime                                 | ft_hist_date_and_time          |          | yes       |          | -                                                                                |
-| `ftHistEnumeration`                                          | enum(100) using FT_HIST_ENUMERATION list | ft_hist_enumeration            |          | yes       |          | -                                                                                |
-| `ftHistMultipleEnumeration`                                  | multi(100) using FT_HIST_MULTIPLE_ENUMERATION list | ft_hist_multiple_enumeration   |          | yes       |          | -                                                                                |
-| `ftHistBoolean`                                              | boolean                                  | ft_hist_boolean                |          | yes       |          | -                                                                                |
-| `ftHistDocument`                                             | document                                 | ft_hist_document               |          | yes       |          | -                                                                                |
-| `ftHistMultiDoc`                                             | document                                 | ft_hist_multi_doc              |          | yes       |          | -                                                                                |
+| Name | Label | Type | Column | Required | Updatable | Personal | Description |
+|---|---|---|---|---|---|---|---|
+| **`row_ref_id`** link to **`FtHistory`** | Reference | id | row_ref_id | yes* |  |  | Record row ID |
+| _`ftHistCode`_ | _Reference Code_ | _char(100)_ | _ft_hist_code_ |  |  |  | _-_ |
+| `row_diff` | Summary of updates | html(2000000) |  |  |  |  | Computed differences between a row and its previous sibling row of the same object.<br/><br/>To enable it:<br/>- add the `row_diff` field to the object<br/>- call `setRowDiff(true)` in `postLoad`<br/><br/>It is enabled by default on the history panel of the parent object. |
+| `ftHistCode` | Code | char(100) | ft_hist_code | yes* |  |  | - |
+| `ftHistDecimal` | Decimal | float(100, 2) | ft_hist_decimal |  | yes |  | - |
+| `ftHistDateAndTime` | Date and time | datetime | ft_hist_date_and_time |  | yes |  | - |
+| `ftHistEnumeration` | Enumeration | enum(100) using FT_HIST_ENUMERATION list | ft_hist_enumeration |  | yes |  | - |
+| `ftHistMultipleEnumeration` | Multiple enumeration | multi(100) using FT_HIST_MULTIPLE_ENUMERATION list | ft_hist_multiple_enumeration |  | yes |  | - |
+| `ftHistBoolean` | Boolean | boolean | ft_hist_boolean |  | yes |  | - |
+| `ftHistDocument` | Document | document | ft_hist_document |  | yes |  | - |
+| `ftHistMultiDoc` | Multi-doc | document | ft_hist_multi_doc |  | yes |  | - |
+
+### Field details
+
+* `row_ref_id`: in lists
+* `row_diff`: in lists
+* `ftHistCode`: in lists
+* `ftHistDecimal`: in lists
+* `ftHistDateAndTime`: in lists
+* `ftHistEnumeration`: rendering `SB`, in lists
+* `ftHistMultipleEnumeration`: rendering `HCB`, in lists
+* `ftHistBoolean`: rendering `RADIO`, in lists
+* `ftHistDocument`: in lists
+* `ftHistMultiDoc`: rendering `MBOX`, in lists
+
+### Form areas
+
+* `FtHistory-1` FtHistory-1: `row_idx`, `created_by_hist`, `created_dt_hist`, `row_diff`, `row_ref_id`, `ftHistCode`, `ftHistCode`, `ftHistDecimal`, `ftHistDateAndTime`, `ftHistEnumeration`, `ftHistMultipleEnumeration`, `ftHistBoolean`, `ftHistDocument`, `ftHistMultiDoc`
 
 ### Enumerations
 
 * `FT_HIST_ENUMERATION`
-    - `A` code A
-    - `B` code B
-    - `C` code C
+    - `A` code A _(ENU: A, FRA: A)_
+    - `B` code B _(ENU: B, FRA: B)_
+    - `C` code C _(ENU: C, FRA: C)_
 * `FT_HIST_MULTIPLE_ENUMERATION`
-    - `A` code A
-    - `B` code B
-    - `C` code C
+    - `A` code A _(ENU: A, FRA: A)_
+    - `B` code B _(ENU: B, FRA: B)_
+    - `C` code C _(ENU: C, FRA: C)_
 
 `FtListItem` (Lists) business object definition
 -----------------------------------------------
@@ -419,26 +1282,48 @@ _No description._
 
 **Physical table**: `ft_list_item`
 
+* **Functional key**: `ftLstCode`
+* **Plural label**: List Item
+* **Icon**: `icon/color/list`
+* **Default sort**: `ftLstOrder` ascending
+
 ### Fields
 
-| Name                                                         | Type                                     | Column                         | Required | Updatable | Personal | Description                                                                      |
-|--------------------------------------------------------------|------------------------------------------|--------------------------------|----------|-----------|----------|----------------------------------------------------------------------------------|
-| `ftLstCode`                                                  | char(100)                                | ft_lst_code                    | yes*     |           |          | -                                                                                |
-| `ftLstOrder`                                                 | int(10)                                  | ft_lst_order                   |          | yes       |          | -                                                                                |
-| `ftLstType`                                                  | enum(10) using FT_LST_TYPE list          | ft_lst_type                    |          | yes       |          | -                                                                                |
-| `ftLstDescription`                                           | html(5000)                               | ft_lst_description             |          | yes       |          | -                                                                                |
-| `ftLstImage`                                                 | image                                    | ft_lst_image                   |          | yes       |          | -                                                                                |
+| Name | Label | Type | Column | Required | Updatable | Personal | Description |
+|---|---|---|---|---|---|---|---|
+| `ftLstCode` | Code | char(100) | ft_lst_code | yes* |  |  | - |
+| `ftLstOrder` | Order | int(10) | ft_lst_order |  | yes |  | - |
+| `ftLstType` | Type | enum(10) using FT_LST_TYPE list | ft_lst_type |  | yes |  | - |
+| `ftLstDescription` | Description | html(5000) | ft_lst_description |  | yes |  | - |
+| `ftLstImage` | Image | image | ft_lst_image |  | yes |  | - |
+
+### Field details
+
+* `ftLstCode`: in lists
+* `ftLstOrder`: in lists
+* `ftLstType`: rendering `SB`, in lists
+* `ftLstDescription`: in lists
+* `ftLstImage`: in lists
+
+### Form areas
+
+* `FtListItem-1` FtListItem-1: `ftLstCode`, `ftLstOrder`, `ftLstType`, `ftLstDescription`, `ftLstImage`
 
 ### Enumerations
 
 * `FT_LST_TYPE`
-    - `A` code A
-    - `B` code B
-    - `C` code C
+    - `A` code A _(ENU: A, FRA: A)_
+    - `B` code B _(ENU: B, FRA: B)_
+    - `C` code C _(ENU: C, FRA: C)_
 
 ### Description (from code)
 
 > Business object FtListItem
+
+### Implemented hooks
+
+* `postReorder` _(no Javadoc)_
+* `preReorder` _(no Javadoc)_
 
 `FtListOrdering` (List ordering) business object definition
 -----------------------------------------------------------
@@ -447,12 +1332,25 @@ _No description._
 
 **Physical table**: `ft_list_ordering`
 
+* **Functional key**: `ftLoLabel`
+* **Icon**: `icon/color/move`
+* **Default sort**: `ftLoOrder` ascending
+
 ### Fields
 
-| Name                                                         | Type                                     | Column                         | Required | Updatable | Personal | Description                                                                      |
-|--------------------------------------------------------------|------------------------------------------|--------------------------------|----------|-----------|----------|----------------------------------------------------------------------------------|
-| `ftLoOrder`                                                  | int(100)                                 | ft_lo_order                    |          | yes       |          | -                                                                                |
-| `ftLoLabel`                                                  | char(100)                                | ft_lo_label                    | yes*     | yes       |          | -                                                                                |
+| Name | Label | Type | Column | Required | Updatable | Personal | Description |
+|---|---|---|---|---|---|---|---|
+| `ftLoOrder` | Order | int(100) | ft_lo_order |  | yes |  | - |
+| `ftLoLabel` | Label | char(100) | ft_lo_label | yes* | yes |  | - |
+
+### Field details
+
+* `ftLoOrder`: in lists
+* `ftLoLabel`: in lists
+
+### Form areas
+
+* `FtListOrdering-1` FtListOrdering-1: `ftLoOrder`, `ftLoLabel`
 
 `FtM2m` (N/N) business object definition
 ----------------------------------------
@@ -461,6 +1359,8 @@ _No description._
 
 **Physical table**: `ft_m2m`
 
+* **Functional key**: `ftM2mId`, `ftM2mcId`
+
 ### Relationships
 
 * Belongs to **FtRelationshipM2m** via `ftM2mId` (required) — on parent delete: cascade
@@ -468,12 +1368,21 @@ _No description._
 
 ### Fields
 
-| Name                                                         | Type                                     | Column                         | Required | Updatable | Personal | Description                                                                      |
-|--------------------------------------------------------------|------------------------------------------|--------------------------------|----------|-----------|----------|----------------------------------------------------------------------------------|
-| **`ftM2mId`** link to **`FtRelationshipM2m`**                | id                                       | ft_m2m_id                      | yes*     | yes       |          | -                                                                                |
-| **`ftM2mcId`** link to **`FtM2mChild`**                      | id                                       | ft_m2mc_id                     | yes*     | yes       |          | -                                                                                |
-| _`ftM2mCode`_                                                | _char(100)_                              | _ft_m2m_code_                  |          |           |          | _-_                                                                              |
-| _`ftM2mcCode`_                                               | _char(100)_                              | _ft_m2mc_code_                 |          |           |          | _-_                                                                              |
+| Name | Label | Type | Column | Required | Updatable | Personal | Description |
+|---|---|---|---|---|---|---|---|
+| **`ftM2mId`** link to **`FtRelationshipM2m`** | Ft M2mm 2mc M2m id | id | ft_m2m_id | yes* | yes |  | - |
+| **`ftM2mcId`** link to **`FtM2mChild`** | Ft M2mm 2mc M2mc id | id | ft_m2mc_id | yes* | yes |  | - |
+| _`ftM2mCode`_ | _Ft M2mm 2mc M2m id Code_ | _char(100)_ | _ft_m2m_code_ |  |  |  | _-_ |
+| _`ftM2mcCode`_ | _Ft M2mm 2mc M2mc id Code_ | _char(100)_ | _ft_m2mc_code_ |  |  |  | _-_ |
+
+### Field details
+
+* `ftM2mId`: in lists
+* `ftM2mcId`: in lists
+
+### Implemented hooks
+
+* `postCreate` _(no Javadoc)_
 
 `FtM2mChild` (Child (many to many)) business object definition
 --------------------------------------------------------------
@@ -482,15 +1391,32 @@ _No description._
 
 **Physical table**: `ft_m2m_child`
 
+* **Functional key**: `ftM2mcCode`
+* **Icon**: `img/system/linkmap`
+* **Default sort**: `ftM2mcCode` ascending
+
 ### Relationships
 
-* Has many **FtM2m** via `ftM2mcId` [on delete: cascade, visible]
+* Has many **FtM2m** via `ftM2mcId` [on delete: cascade, visible, panel "N/N"]
 
 ### Fields
 
-| Name                                                         | Type                                     | Column                         | Required | Updatable | Personal | Description                                                                      |
-|--------------------------------------------------------------|------------------------------------------|--------------------------------|----------|-----------|----------|----------------------------------------------------------------------------------|
-| `ftM2mcCode`                                                 | char(100)                                | ft_m2mc_code                   | yes*     | yes       |          | -                                                                                |
+| Name | Label | Type | Column | Required | Updatable | Personal | Description |
+|---|---|---|---|---|---|---|---|
+| `ftM2mcCode` | Code | char(100) | ft_m2mc_code | yes* | yes |  | - |
+
+### Field details
+
+* `ftM2mcCode`: in lists
+
+### Form areas
+
+* `FtM2mChild-1` FtM2mChild-1: `ftM2mcCode`
+
+### Implemented hooks
+
+* `initRefSelect` _(no Javadoc)_
+* `postLoad` _(no Javadoc)_
 
 `FtNotification` (Notification Tester) business object definition
 -----------------------------------------------------------------
@@ -499,11 +1425,23 @@ _No description._
 
 **Physical table**: `ft_notification`
 
+* **Functional key**: `ftNtfCode`
+* **Icon**: `img/color/notification`
+* **Default sort**: `ftNtfCode` ascending
+
 ### Fields
 
-| Name                                                         | Type                                     | Column                         | Required | Updatable | Personal | Description                                                                      |
-|--------------------------------------------------------------|------------------------------------------|--------------------------------|----------|-----------|----------|----------------------------------------------------------------------------------|
-| `ftNtfCode`                                                  | char(100)                                | ft_ntf_code                    | yes*     |           |          | -                                                                                |
+| Name | Label | Type | Column | Required | Updatable | Personal | Description |
+|---|---|---|---|---|---|---|---|
+| `ftNtfCode` | Code | char(100) | ft_ntf_code | yes* |  |  | - |
+
+### Field details
+
+* `ftNtfCode`: in lists
+
+### Form areas
+
+* `FtNotification-1` FtNotification-1: `ftNtfCode`
 
 `FtO2mChild` (Child object) business object definition
 ------------------------------------------------------
@@ -512,18 +1450,31 @@ _No description._
 
 **Physical table**: `ft_o2m_child`
 
+* **Functional key**: `ftO2mcCode`
+* **Icon**: `img/system/linkmap`
+* **Default sort**: `ftO2mcCode` ascending
+
 ### Relationships
 
 * Belongs to **FtRelationshipO2m** via `ftO2mcO2mId` (required) — on parent delete: restrict
 
 ### Fields
 
-| Name                                                         | Type                                     | Column                         | Required | Updatable | Personal | Description                                                                      |
-|--------------------------------------------------------------|------------------------------------------|--------------------------------|----------|-----------|----------|----------------------------------------------------------------------------------|
-| **`ftO2mcO2mId`** link to **`FtRelationshipO2m`**            | id                                       | ft_o2mc_o2m_id                 | yes      | yes       |          | -                                                                                |
-| _`ftO2mCode`_                                                | _char(30)_                               | _ft_o2m_code_                  |          |           |          | _-_                                                                              |
-| _`ftO2mDescription`_                                         | _char(100)_                              | _ft_o2m_description_           |          |           |          | _-_                                                                              |
-| `ftO2mcCode`                                                 | char(20)                                 | ft_o2mc_code                   | yes*     | yes       |          | -                                                                                |
+| Name | Label | Type | Column | Required | Updatable | Personal | Description |
+|---|---|---|---|---|---|---|---|
+| **`ftO2mcO2mId`** link to **`FtRelationshipO2m`** | Father | id | ft_o2mc_o2m_id | yes | yes |  | - |
+| _`ftO2mCode`_ | _Father Code_ | _char(30)_ | _ft_o2m_code_ |  |  |  | _-_ |
+| _`ftO2mDescription`_ | _Father Description_ | _char(100)_ | _ft_o2m_description_ |  |  |  | _-_ |
+| `ftO2mcCode` | Code | char(20) | ft_o2mc_code | yes* | yes |  | - |
+
+### Field details
+
+* `ftO2mcO2mId`: in lists
+* `ftO2mcCode`: in lists
+
+### Form areas
+
+* `FtO2mChild-1` FtO2mChild-1: `ftO2mcCode`, `ftO2mcO2mId`, `ftO2mCode`, `ftO2mDescription`
 
 `FtObjInlineChild` (Inlined object) business object definition
 --------------------------------------------------------------
@@ -532,22 +1483,46 @@ _No description._
 
 **Physical table**: `ft_obj_inline_child`
 
+* **Functional key**: `ftObjInlineChildParentId`
+* **Icon**: `fas/car-battery`
+* **Default sort**: `ftObjInlineName` ascending
+
 ### Relationships
 
 * Belongs to **FtObjInlineParent** via `ftObjInlineChildParentId` (required) — on parent delete: cascade
 
 ### Fields
 
-| Name                                                         | Type                                     | Column                         | Required | Updatable | Personal | Description                                                                      |
-|--------------------------------------------------------------|------------------------------------------|--------------------------------|----------|-----------|----------|----------------------------------------------------------------------------------|
-| **`ftObjInlineChildParentId`** link to **`FtObjInlineParent`** | id                                       | ft_obj_inline_child_parent_id  | yes*     | yes       |          | -                                                                                |
-| _`ftObjInlineParentName`_                                    | _char(50)_                               | _ft_objinline_parent_name_     |          |           |          | _-_                                                                              |
-| `ftObjInlineName`                                            | char(50)                                 | ft_objinline_name              | yes      | yes       |          | -                                                                                |
-| `ftObjInlineDateTime`                                        | datetime                                 | ft_objinline_date_time         |          | yes       |          | -                                                                                |
-| `ftObjInlineNumber`                                          | float(10, 2)                             | ft_objinline_number            |          | yes       |          | -                                                                                |
-| `ftObjInlineDocument`                                        | document                                 | ft_objinline_document          |          | yes       |          | -                                                                                |
-| `ftObjInlineDocMulti`                                        | document                                 | ft_objinline_doc_multi         |          | yes       |          | -                                                                                |
-| `ftObjInlineImage`                                           | image                                    | ft_objinline_image             |          | yes       |          | -                                                                                |
+| Name | Label | Type | Column | Required | Updatable | Personal | Description |
+|---|---|---|---|---|---|---|---|
+| **`ftObjInlineChildParentId`** link to **`FtObjInlineParent`** | Obj inline parent | id | ft_obj_inline_child_parent_id | yes* | yes |  | - |
+| _`ftObjInlineParentName`_ | _Parent name_ | _char(50)_ | _ft_objinline_parent_name_ |  |  |  | _-_ |
+| `ftObjInlineName` | Name | char(50) | ft_objinline_name | yes | yes |  | - |
+| `ftObjInlineDateTime` | Date time | datetime | ft_objinline_date_time |  | yes |  | - |
+| `ftObjInlineNumber` | Number | float(10, 2) | ft_objinline_number |  | yes |  | - |
+| `ftObjInlineDocument` | Document | document | ft_objinline_document |  | yes |  | - |
+| `ftObjInlineDocMulti` | Doc multi | document | ft_objinline_doc_multi |  | yes |  | - |
+| `ftObjInlineImage` | Image | image | ft_objinline_image |  | yes |  | - |
+
+### Field details
+
+* `ftObjInlineChildParentId`: in lists
+* `ftObjInlineName`: in lists
+* `ftObjInlineDateTime`: in lists
+* `ftObjInlineNumber`: in lists
+* `ftObjInlineDocument`: in lists
+* `ftObjInlineDocMulti`: rendering `MBOX`, in lists
+* `ftObjInlineImage`: in lists
+
+### Form areas
+
+* `FtObjInlineChild-1` Zone 1: `ftObjInlineChildParentId`, `ftObjInlineParentName`, `ftObjInlineName`, `ftObjInlineDateTime`, `ftObjInlineNumber`
+* `FtObjInlineChild-2` Zone 2: `ftObjInlineDocument`, `ftObjInlineDocMulti`, `ftObjInlineImage`
+
+### Implemented hooks
+
+* `postCreate` _(no Javadoc)_
+* `postUpdate` _(no Javadoc)_
 
 `FtObjInlineParent` (Parent of inlined object) business object definition
 -------------------------------------------------------------------------
@@ -556,16 +1531,29 @@ _No description._
 
 **Physical table**: `ft_obj_inline_parent`
 
+* **Functional key**: `ftObjInlineParentName`
+* **Icon**: `fas/charging-station`
+* **Default sort**: `ftObjInlineParentName` ascending
+
 ### Relationships
 
-* Has many **FtObjInlineChild** via `ftObjInlineChildParentId` [on delete: cascade, visible]
+* Has many **FtObjInlineChild** via `ftObjInlineChildParentId` [on delete: cascade, visible, panel "Inlined object", inlined]
 
 ### Fields
 
-| Name                                                         | Type                                     | Column                         | Required | Updatable | Personal | Description                                                                      |
-|--------------------------------------------------------------|------------------------------------------|--------------------------------|----------|-----------|----------|----------------------------------------------------------------------------------|
-| `ftObjInlineParentName`                                      | char(50)                                 | ft_objinline_parent_name       | yes*     | yes       |          | -                                                                                |
-| `ftObjInlineParentDescription`                               | text(4000)                               | ft_obj_inline_parent_description |          | yes       |          | -                                                                                |
+| Name | Label | Type | Column | Required | Updatable | Personal | Description |
+|---|---|---|---|---|---|---|---|
+| `ftObjInlineParentName` | Parent name | char(50) | ft_objinline_parent_name | yes* | yes |  | - |
+| `ftObjInlineParentDescription` | Description | text(4000) | ft_obj_inline_parent_description |  | yes |  | - |
+
+### Field details
+
+* `ftObjInlineParentName`: in lists
+* `ftObjInlineParentDescription`: in lists
+
+### Form areas
+
+* `FtObjInlineParent-1` Parent data: `ftObjInlineParentName`, `ftObjInlineParentDescription`
 
 `FtPublications` (Publication) business object definition
 ---------------------------------------------------------
@@ -574,13 +1562,32 @@ _No description._
 
 **Physical table**: `ft_publications`
 
+* **Functional key**: `ftPubCode`
+* **Plural label**: Publications
+* **Icon**: `img/color/file`
+
 ### Fields
 
-| Name                                                         | Type                                     | Column                         | Required | Updatable | Personal | Description                                                                      |
-|--------------------------------------------------------------|------------------------------------------|--------------------------------|----------|-----------|----------|----------------------------------------------------------------------------------|
-| `ftPubCode`                                                  | char(100)                                | ft_pub_code                    | *        |           |          | -                                                                                |
-| `ftPubHtml`                                                  | text(4000)                               | ft_pub_html                    |          | yes       |          | -                                                                                |
-| `ftPubFile`                                                  | document                                 | ft_pub_file                    |          | yes       |          | -                                                                                |
+| Name | Label | Type | Column | Required | Updatable | Personal | Description |
+|---|---|---|---|---|---|---|---|
+| `ftPubCode` | Code | char(100) | ft_pub_code | * |  |  | - |
+| `ftPubHtml` | Html->Pdf Content | text(4000) | ft_pub_html |  | yes |  | - |
+| `ftPubFile` | Html->Pdf File | document | ft_pub_file |  | yes |  | - |
+
+### Field details
+
+* `ftPubCode`: in lists
+* `ftPubHtml`: rendering `HTML`, in lists
+* `ftPubFile`: in lists
+
+### Form areas
+
+* `FtPublications-1` FtPublications-1: `ftPubCode`
+* `FtPublications-2` HTML to PDF: `ftPubHtml`, `ftPubFile`
+
+### Implemented hooks
+
+* `preSave` _(no Javadoc)_
 
 `FtReflexiveMany` (Reflexive item (many)) business object definition
 --------------------------------------------------------------------
@@ -589,17 +1596,36 @@ _No description._
 
 **Physical table**: `ft_reflexive_many`
 
+* **Functional key**: `ftRxmCode`
+* **Icon**: `img/system/link`
+* **Default sort**: `ftRxmCode` ascending
+
 ### Relationships
 
-* Has many **FtRxmLink** via `ftRxlRxm1` [on delete: cascade, visible]
-* Has many **FtRxmLink** via `ftRxlRxm2` [on delete: cascade, visible]
+* Has many **FtRxmLink** via `ftRxlRxm1` [on delete: cascade, visible, panel "Associated items (Item 1)"]
+* Has many **FtRxmLink** via `ftRxlRxm2` [on delete: cascade, visible, panel "Associated items (Item 2)"]
 
 ### Fields
 
-| Name                                                         | Type                                     | Column                         | Required | Updatable | Personal | Description                                                                      |
-|--------------------------------------------------------------|------------------------------------------|--------------------------------|----------|-----------|----------|----------------------------------------------------------------------------------|
-| `ftRxmCode`                                                  | char(100)                                | ft_rxm_code                    | yes*     | yes       |          | -                                                                                |
-| `ftRxmId`                                                    | id                                       |                                |          | yes       |          | Virtual link                                                                     |
+| Name | Label | Type | Column | Required | Updatable | Personal | Description |
+|---|---|---|---|---|---|---|---|
+| `ftRxmCode` | Code | char(100) | ft_rxm_code | yes* | yes |  | - |
+| `ftRxmId` | Reflexive item (many) | id |  |  | yes |  | Virtual link |
+
+### Field details
+
+* `ftRxmCode`: in lists
+* `ftRxmId`: in lists
+
+### Form areas
+
+* `FtReflexiveMany-1` FtReflexiveMany-1: `ftRxmCode`, `ftRxmId`
+
+### Custom actions
+
+| Name | Label | Method | Confirmation | Description |
+|---|---|---|---|---|
+| `FtCustomAssociate` | Custom associate |  |  |  |
 
 `FtRelationshipM2m` (Relationship (many to many)) business object definition
 ----------------------------------------------------------------------------
@@ -608,15 +1634,27 @@ _No description._
 
 **Physical table**: `ft_relationship_m2m`
 
+* **Functional key**: `ftM2mCode`
+* **Icon**: `img/system/link`
+* **Default sort**: `ftM2mCode` ascending
+
 ### Relationships
 
-* Has many **FtM2m** via `ftM2mId` [on delete: cascade, visible]
+* Has many **FtM2m** via `ftM2mId` [on delete: cascade, visible, panel "N/N"]
 
 ### Fields
 
-| Name                                                         | Type                                     | Column                         | Required | Updatable | Personal | Description                                                                      |
-|--------------------------------------------------------------|------------------------------------------|--------------------------------|----------|-----------|----------|----------------------------------------------------------------------------------|
-| `ftM2mCode`                                                  | char(100)                                | ft_m2m_code                    | yes*     | yes       |          | -                                                                                |
+| Name | Label | Type | Column | Required | Updatable | Personal | Description |
+|---|---|---|---|---|---|---|---|
+| `ftM2mCode` | Code | char(100) | ft_m2m_code | yes* | yes |  | - |
+
+### Field details
+
+* `ftM2mCode`: in lists
+
+### Form areas
+
+* `FtRelationshipM2m-1` FtRelationshipM2m-1: `ftM2mCode`
 
 `FtRelationshipO2m` (Relationship (one to many)) business object definition
 ---------------------------------------------------------------------------
@@ -625,16 +1663,29 @@ _No description._
 
 **Physical table**: `ft_relationship_o2m`
 
+* **Functional key**: `ftO2mCode`
+* **Icon**: `img/system/link`
+* **Default sort**: `ftO2mCode` ascending
+
 ### Relationships
 
-* Has many **FtO2mChild** via `ftO2mcO2mId` [on delete: restrict, visible]
+* Has many **FtO2mChild** via `ftO2mcO2mId` [on delete: restrict, visible, panel "Child object"]
 
 ### Fields
 
-| Name                                                         | Type                                     | Column                         | Required | Updatable | Personal | Description                                                                      |
-|--------------------------------------------------------------|------------------------------------------|--------------------------------|----------|-----------|----------|----------------------------------------------------------------------------------|
-| `ftO2mCode`                                                  | char(30)                                 | ft_o2m_code                    | yes*     |           |          | -                                                                                |
-| `ftO2mDescription`                                           | char(100)                                | ft_o2m_description             |          | yes       |          | -                                                                                |
+| Name | Label | Type | Column | Required | Updatable | Personal | Description |
+|---|---|---|---|---|---|---|---|
+| `ftO2mCode` | Code | char(30) | ft_o2m_code | yes* |  |  | - |
+| `ftO2mDescription` | Description | char(100) | ft_o2m_description |  | yes |  | - |
+
+### Field details
+
+* `ftO2mCode`: in lists
+* `ftO2mDescription`: in lists
+
+### Form areas
+
+* `FtRelationshipO2m-1` FtRelationshipO2m-1: `ftO2mCode`, `ftO2mDescription`
 
 `FtRxmLink` (Associated items) business object definition
 ---------------------------------------------------------
@@ -643,6 +1694,9 @@ _No description._
 
 **Physical table**: `ft_rxm_link`
 
+* **Functional key**: `ftRxlRxm1`, `ftRxlRxm2`
+* **Icon**: `img/system/linkmap`
+
 ### Relationships
 
 * Belongs to **FtReflexiveMany** via `ftRxlRxm1` (required) — on parent delete: cascade
@@ -650,12 +1704,25 @@ _No description._
 
 ### Fields
 
-| Name                                                         | Type                                     | Column                         | Required | Updatable | Personal | Description                                                                      |
-|--------------------------------------------------------------|------------------------------------------|--------------------------------|----------|-----------|----------|----------------------------------------------------------------------------------|
-| **`ftRxlRxm1`** link to **`FtReflexiveMany`**                | id                                       | ft_rxl_rxm_1                   | yes*     | yes       |          | -                                                                                |
-| **`ftRxlRxm2`** link to **`FtReflexiveMany`**                | id                                       | ft_rxl_rxm_2                   | yes*     | yes       |          | -                                                                                |
-| _`ftRxmCode`_                                                | _char(100)_                              | _ft_rxm_code_                  |          |           |          | _-_                                                                              |
-| _`ftRxmCode`_                                                | _char(100)_                              | _ft_rxm_code_                  |          |           |          | _-_                                                                              |
+| Name | Label | Type | Column | Required | Updatable | Personal | Description |
+|---|---|---|---|---|---|---|---|
+| **`ftRxlRxm1`** link to **`FtReflexiveMany`** | Item 1 | id | ft_rxl_rxm_1 | yes* | yes |  | - |
+| **`ftRxlRxm2`** link to **`FtReflexiveMany`** | Item 2 | id | ft_rxl_rxm_2 | yes* | yes |  | - |
+| _`ftRxmCode`_ | _Item 1 Code_ | _char(100)_ | _ft_rxm_code_ |  |  |  | _-_ |
+| _`ftRxmCode`_ | _Code_ | _char(100)_ | _ft_rxm_code_ |  |  |  | _-_ |
+
+### Field details
+
+* `ftRxlRxm1`: in lists
+* `ftRxlRxm2`: in lists
+
+### Form areas
+
+* `FtRxmLink-1` FtRxmLink-1: `ftRxlRxm1`, `ftRxmCode`, `ftRxlRxm2`, `ftRxmCode`
+
+### Implemented hooks
+
+* `preValidate` _(no Javadoc)_
 
 `FtSearch` (Search) business object definition
 ----------------------------------------------
@@ -664,20 +1731,35 @@ _No description._
 
 **Physical table**: `ft_search`
 
+* **Functional key**: `ftSchCode`
+* **Icon**: `img/color/search`
+* **Default sort**: `ftSchCode` ascending
+
 ### Relationships
 
 * Belongs to **FtSearchReference** via `ftSchSrfId` (optional) — on parent delete: restrict
 
 ### Fields
 
-| Name                                                         | Type                                     | Column                         | Required | Updatable | Personal | Description                                                                      |
-|--------------------------------------------------------------|------------------------------------------|--------------------------------|----------|-----------|----------|----------------------------------------------------------------------------------|
-| **`ftSchSrfId`** link to **`FtSearchReference`**             | id                                       | ft_sch_srf_id                  |          | yes       |          | -                                                                                |
-| _`ftSrfCode`_                                                | _char(100)_                              | _ft_srf_code_                  |          |           |          | _-_                                                                              |
-| `ftSchCode`                                                  | char(20)                                 | ft_sch_code                    | yes*     | yes       |          | -                                                                                |
-| `ftSchDate`                                                  | date                                     | ft_sch_date                    |          | yes       |          | -                                                                                |
-| `ftSchCoordinates`                                           | geocoords                                | ft_sch_coordinates             |          | yes       |          | -                                                                                |
-| `ftSchFormField`                                             | char(100)                                | ft_sch_form_field              |          | yes       |          | -                                                                                |
+| Name | Label | Type | Column | Required | Updatable | Personal | Description |
+|---|---|---|---|---|---|---|---|
+| **`ftSchSrfId`** link to **`FtSearchReference`** | Reference | id | ft_sch_srf_id |  | yes |  | - |
+| _`ftSrfCode`_ | _Reference Code_ | _char(100)_ | _ft_srf_code_ |  |  |  | _-_ |
+| `ftSchCode` | Code | char(20) | ft_sch_code | yes* | yes |  | - |
+| `ftSchDate` | Date | date | ft_sch_date |  | yes |  | - |
+| `ftSchCoordinates` | Coordinates | geocoords | ft_sch_coordinates |  | yes |  | - |
+| `ftSchFormField` | Form Field | char(100) | ft_sch_form_field |  | yes |  | - |
+
+### Field details
+
+* `ftSchSrfId`: in lists
+* `ftSchCode`: in lists
+* `ftSchDate`: in lists
+* `ftSchCoordinates`: in lists
+
+### Form areas
+
+* `FtSearch-1` FtSearch-1: `ftSchCode`, `ftSchDate`, `ftSchCoordinates`, `ftSchSrfId`, `ftSrfCode`, `ftSchFormField`
 
 `FtSearchReference` (Reference) business object definition
 ----------------------------------------------------------
@@ -686,15 +1768,26 @@ _No description._
 
 **Physical table**: `ft_search_reference`
 
+* **Functional key**: `ftSrfCode`
+* **Icon**: `img/color/search`
+
 ### Relationships
 
-* Has many **FtSearch** via `ftSchSrfId` [on delete: restrict, visible]
+* Has many **FtSearch** via `ftSchSrfId` [on delete: restrict, visible, panel "Search"]
 
 ### Fields
 
-| Name                                                         | Type                                     | Column                         | Required | Updatable | Personal | Description                                                                      |
-|--------------------------------------------------------------|------------------------------------------|--------------------------------|----------|-----------|----------|----------------------------------------------------------------------------------|
-| `ftSrfCode`                                                  | char(100)                                | ft_srf_code                    | yes*     | yes       |          | -                                                                                |
+| Name | Label | Type | Column | Required | Updatable | Personal | Description |
+|---|---|---|---|---|---|---|---|
+| `ftSrfCode` | Code | char(100) | ft_srf_code | yes* | yes |  | - |
+
+### Field details
+
+* `ftSrfCode`: in lists
+
+### Form areas
+
+* `FtSearchReference-1` FtSearchReference-1: `ftSrfCode`
 
 `FtSelectObject` (Select object) business object definition
 -----------------------------------------------------------
@@ -703,13 +1796,30 @@ _No description._
 
 **Physical table**: `select`
 
+* **Icon**: `icon/color/sql`
+* **Search filter**: `SELECT f.fld_name as field1, f.fld_dbname as field2, null as dt FROM m_field f LEFT JOIN m_objfield of ON of.obf_field_id=f.row_id WHERE of.row_id IS NULL`
+
 ### Fields
 
-| Name                                                         | Type                                     | Column                         | Required | Updatable | Personal | Description                                                                      |
-|--------------------------------------------------------------|------------------------------------------|--------------------------------|----------|-----------|----------|----------------------------------------------------------------------------------|
-| `ftSlcField1`                                                | char(255)                                | field1                         | yes      | yes       |          | -                                                                                |
-| `ftSlcField2`                                                | char(255)                                | field2                         |          | yes       |          | -                                                                                |
-| `ftSlcFieldDt`                                               | date                                     |                                |          | yes       |          | -                                                                                |
+| Name | Label | Type | Column | Required | Updatable | Personal | Description |
+|---|---|---|---|---|---|---|---|
+| `ftSlcField1` | Field 1 | char(255) | field1 | yes | yes |  | - |
+| `ftSlcField2` | Field 2 | char(255) | field2 |  | yes |  | - |
+| `ftSlcFieldDt` | Slc field dt | date |  |  | yes |  | - |
+
+### Field details
+
+* `ftSlcField1`: in lists
+* `ftSlcField2`: in lists
+* `ftSlcFieldDt`: hidden
+
+### Form areas
+
+* `FtSelectObject-1` FtSelectObject-1: `ftSlcField1`, `ftSlcField2`, `ftSlcFieldDt`
+
+### Implemented hooks
+
+* `preSearch` _(no Javadoc)_
 
 `FtStates` (States) business object definition
 ----------------------------------------------
@@ -718,27 +1828,42 @@ _No description._
 
 **Physical table**: `ft_states`
 
+* **Functional key**: `ftStCode`
+* **Icon**: `workflow`
+* **History**: `FtStatesHistoric`
+* **Default sort**: `ftStOrder` ascending
+
 ### Relationships
 
-* Has many **FtStatesHistoric** via `row_ref_id` [on delete: cascade, visible]
+* Has many **FtStatesHistoric** via `row_ref_id` [on delete: cascade, visible, panel "Ft states historic"]
 
 ### Fields
 
-| Name                                                         | Type                                     | Column                         | Required | Updatable | Personal | Description                                                                      |
-|--------------------------------------------------------------|------------------------------------------|--------------------------------|----------|-----------|----------|----------------------------------------------------------------------------------|
-| `ftStOrder`                                                  | int(11)                                  | ft_st_order                    | yes      | yes       |          | -                                                                                |
-| `ftStCode`                                                   | char(100)                                | ft_st_code                     | yes*     |           |          | -                                                                                |
-| `ftStState`                                                  | enum(10) using FT_ST_STATE list          | ft_st_state                    | yes      | yes       |          | -                                                                                |
+| Name | Label | Type | Column | Required | Updatable | Personal | Description |
+|---|---|---|---|---|---|---|---|
+| `ftStOrder` | Order | int(11) | ft_st_order | yes | yes |  | - |
+| `ftStCode` | Code | char(100) | ft_st_code | yes* |  |  | - |
+| `ftStState` | State | enum(10) using FT_ST_STATE list | ft_st_state | yes | yes |  | - |
+
+### Field details
+
+* `ftStOrder`: in lists
+* `ftStCode`: in lists
+* `ftStState`: default `INITIAL`, rendering `SB`, in lists
+
+### Form areas
+
+* `zFtStates-1` FtStates-1: `ftStOrder`, `ftStCode`, `ftStState`
 
 ### Enumerations
 
 * `FT_ST_STATE`
-    - `INITIAL` Initial State
-    - `A` State A
-    - `OPTIONAL` Optional State
-    - `B` State B
-    - `EXCEPTION` Exceptional State
-    - `FINAL` Final State
+    - `INITIAL` Initial State _(ENU: Initial State, FRA: Initial)_
+    - `A` State A _(ENU: State A, FRA: A)_
+    - `OPTIONAL` Optional State _(ENU: Optional State, FRA: Optional)_
+    - `B` State B _(ENU: State B, FRA: B)_
+    - `EXCEPTION` Exceptional State _(ENU: Exceptional State, FRA: Exception)_
+    - `FINAL` Final State _(ENU: Final State, FRA: Final)_
 
 ### State transitions (`ftStState`)
 
@@ -750,16 +1875,28 @@ stateDiagram-v2
     state "State B" as B
     state "Exceptional State" as EXCEPTION
     state "Final State" as FINAL
-    INITIAL --> A
-    A --> OPTIONAL
-    A --> B
-    OPTIONAL --> A
-    OPTIONAL --> B
-    B --> EXCEPTION
-    B --> FINAL
-    EXCEPTION --> B
+    [*] --> INITIAL
+    INITIAL --> A : Initial -> A
+    A --> OPTIONAL : A -> Optional
+    A --> B : A -> B
+    OPTIONAL --> A : Optional -> A
+    OPTIONAL --> B : Optional -> B
+    B --> EXCEPTION : B -> Exception
+    B --> FINAL : B -> Final
+    EXCEPTION --> B : Exception -> B
     FINAL --> [*]
 ```
+
+| From | To | Button | Groups |
+|---|---|---|---|
+| `INITIAL` Initial State | `A` State A | Initial -> A | `FT_ADMIN` |
+| `A` State A | `OPTIONAL` Optional State | A -> Optional | `FT_ADMIN` |
+| `A` State A | `B` State B | A -> B | `FT_ADMIN` |
+| `OPTIONAL` Optional State | `A` State A | Optional -> A | `FT_ADMIN` |
+| `OPTIONAL` Optional State | `B` State B | Optional -> B | `FT_ADMIN` |
+| `B` State B | `EXCEPTION` Exceptional State | B -> Exception | `FT_ADMIN` |
+| `B` State B | `FINAL` Final State | B -> Final | `FT_ADMIN` |
+| `EXCEPTION` Exceptional State | `B` State B | Exception -> B | `FT_ADMIN` |
 
 `FtStatesHistoric` (Ft states historic) business object definition
 ------------------------------------------------------------------
@@ -768,29 +1905,43 @@ _No description._
 
 **Physical table**: `ft_states_hist`
 
+* **Functional key**: `ftStCode`, `row_ref_id`
+* **Default sort**: `row_ref_id` ascending
+
 ### Relationships
 
 * Belongs to **FtStates** via `row_ref_id` (required) — on parent delete: cascade
 
 ### Fields
 
-| Name                                                         | Type                                     | Column                         | Required | Updatable | Personal | Description                                                                      |
-|--------------------------------------------------------------|------------------------------------------|--------------------------------|----------|-----------|----------|----------------------------------------------------------------------------------|
-| **`row_ref_id`** link to **`FtStates`**                      | id                                       | row_ref_id                     | yes*     |           |          | Record row ID                                                                    |
-| _`ftStCode`_                                                 | _char(100)_                              | _ft_st_code_                   |          |           |          | _-_                                                                              |
-| `row_diff`                                                   | html(2000000)                            |                                |          |           |          | Computed differences between a row and its previous sibling row of the same object.<br/><br/>To enable it:<br/>- add the `row_diff` field to the object<br/>- call `setRowDiff(true)` in `postLoad`<br/><br/>It is enabled by default on the history panel of the parent object. |
-| `ftStCode`                                                   | char(100)                                | ft_st_code                     | yes*     |           |          | -                                                                                |
-| `ftStState`                                                  | enum(10) using FT_ST_STATE list          | ft_st_state                    | yes      | yes       |          | -                                                                                |
+| Name | Label | Type | Column | Required | Updatable | Personal | Description |
+|---|---|---|---|---|---|---|---|
+| **`row_ref_id`** link to **`FtStates`** | Reference | id | row_ref_id | yes* |  |  | Record row ID |
+| _`ftStCode`_ | _Reference Code_ | _char(100)_ | _ft_st_code_ |  |  |  | _-_ |
+| `row_diff` | Summary of updates | html(2000000) |  |  |  |  | Computed differences between a row and its previous sibling row of the same object.<br/><br/>To enable it:<br/>- add the `row_diff` field to the object<br/>- call `setRowDiff(true)` in `postLoad`<br/><br/>It is enabled by default on the history panel of the parent object. |
+| `ftStCode` | Code | char(100) | ft_st_code | yes* |  |  | - |
+| `ftStState` | State | enum(10) using FT_ST_STATE list | ft_st_state | yes | yes |  | - |
+
+### Field details
+
+* `row_ref_id`: in lists
+* `row_diff`: in lists
+* `ftStCode`: in lists
+* `ftStState`: default `INITIAL`, rendering `SB`, in lists
+
+### Form areas
+
+* `zFtStates-1` FtStates-1: `row_ref_id`, `ftStCode`, `row_idx`, `created_by_hist`, `created_dt_hist`, `row_diff`, `ftStCode`, `ftStState`
 
 ### Enumerations
 
 * `FT_ST_STATE`
-    - `INITIAL` Initial State
-    - `A` State A
-    - `OPTIONAL` Optional State
-    - `B` State B
-    - `EXCEPTION` Exceptional State
-    - `FINAL` Final State
+    - `INITIAL` Initial State _(ENU: Initial State, FRA: Initial)_
+    - `A` State A _(ENU: State A, FRA: A)_
+    - `OPTIONAL` Optional State _(ENU: Optional State, FRA: Optional)_
+    - `B` State B _(ENU: State B, FRA: B)_
+    - `EXCEPTION` Exceptional State _(ENU: Exceptional State, FRA: Exception)_
+    - `FINAL` Final State _(ENU: Final State, FRA: Final)_
 
 `FtTag` (Tag) business object definition
 ----------------------------------------
@@ -799,15 +1950,32 @@ _No description._
 
 **Physical table**: `ft_tag`
 
+* **Functional key**: `ftTagName`
+* **Plural label**: Tags
+* **Icon**: `img/color/tag_window`
+* **Default sort**: `ftTagName` ascending
+
 ### Relationships
 
-* Has many **FtTgoTag** via `ftTgotagTagId` [on delete: cascade, visible]
+* Has many **FtTgoTag** via `ftTgotagTagId` [on delete: cascade, visible, panel "Pillbox N/N"]
 
 ### Fields
 
-| Name                                                         | Type                                     | Column                         | Required | Updatable | Personal | Description                                                                      |
-|--------------------------------------------------------------|------------------------------------------|--------------------------------|----------|-----------|----------|----------------------------------------------------------------------------------|
-| `ftTagName`                                                  | char(50)                                 | ft_tag_name                    | yes*     | yes       |          | -                                                                                |
+| Name | Label | Type | Column | Required | Updatable | Personal | Description |
+|---|---|---|---|---|---|---|---|
+| `ftTagName` | Name | char(50) | ft_tag_name | yes* | yes |  | - |
+
+### Field details
+
+* `ftTagName`: in lists
+
+### Form areas
+
+* `FtTag-1` FtTag-1: `ftTagName`
+
+### Implemented hooks
+
+* `initRefSelect` _(no Javadoc)_
 
 `FtTaggedObject` (Tagged object) business object definition
 -----------------------------------------------------------
@@ -816,16 +1984,29 @@ _No description._
 
 **Physical table**: `ft_tagged_object`
 
+* **Functional key**: `ftTgoCode`
+* **Icon**: `info`
+* **Default sort**: `ftTgoCode` ascending
+
 ### Relationships
 
-* Has many **FtTgoTag** via `ftTgotagTgoId` [on delete: cascade, visible]
+* Has many **FtTgoTag** via `ftTgotagTgoId` [on delete: cascade, visible, panel "Tags", pillbox]
 
 ### Fields
 
-| Name                                                         | Type                                     | Column                         | Required | Updatable | Personal | Description                                                                      |
-|--------------------------------------------------------------|------------------------------------------|--------------------------------|----------|-----------|----------|----------------------------------------------------------------------------------|
-| `ftTgoCode`                                                  | char(100)                                | ft_tgo_code                    | yes*     | yes       |          | -                                                                                |
-| `ftTgoStatus`                                                | char(10)                                 | ft_tgo_status                  |          | yes       |          | -                                                                                |
+| Name | Label | Type | Column | Required | Updatable | Personal | Description |
+|---|---|---|---|---|---|---|---|
+| `ftTgoCode` | Code | char(100) | ft_tgo_code | yes* | yes |  | - |
+| `ftTgoStatus` | Tgo status | char(10) | ft_tgo_status |  | yes |  | - |
+
+### Field details
+
+* `ftTgoCode`: in lists
+* `ftTgoStatus`: default `DRAFT`, in lists
+
+### Form areas
+
+* `FtTaggedObject-1` FtTaggedObject-1: `ftTgoCode`, `ftTgoStatus`
 
 `FtTask` (Task) business object definition
 ------------------------------------------
@@ -834,21 +2015,37 @@ _No description._
 
 **Physical table**: `ft_task`
 
+* **Functional key**: `ftTskCode`
+* **Plural label**: Tasks
+* **Icon**: `fas/tasks`
+
 ### Relationships
 
 * Belongs to **FtTask** via `ftTskParentId` (optional) — on parent delete: set-null
-* Has many **FtTaskUser** via `ftTsuTskId` [on delete: cascade, visible]
+* Has many **FtTaskUser** via `ftTsuTskId` [on delete: cascade, visible, panel "Task assignments"]
 
 ### Fields
 
-| Name                                                         | Type                                     | Column                         | Required | Updatable | Personal | Description                                                                      |
-|--------------------------------------------------------------|------------------------------------------|--------------------------------|----------|-----------|----------|----------------------------------------------------------------------------------|
-| **`ftTskParentId`** link to **`FtTask`**                     | id                                       | ft_tsk_parent_id               |          | yes       |          | -                                                                                |
-| _`ftTskCode`_                                                | _char(100)_                              | _ft_tsk_code_                  |          |           |          | _-_                                                                              |
-| _`ftTskName`_                                                | _char(255)_                              | _ft_tsk_name_                  |          |           |          | _-_                                                                              |
-| `ftTskCode`                                                  | char(100)                                | ft_tsk_code                    | yes*     | yes       |          | -                                                                                |
-| `ftTskName`                                                  | char(255)                                | ft_tsk_name                    | yes      | yes       |          | -                                                                                |
-| `ftTskDescription`                                           | text(100000)                             | ft_tsk_description             |          | yes       |          | -                                                                                |
+| Name | Label | Type | Column | Required | Updatable | Personal | Description |
+|---|---|---|---|---|---|---|---|
+| **`ftTskParentId`** link to **`FtTask`** | Parent task | id | ft_tsk_parent_id |  | yes |  | - |
+| _`ftTskCode`_ | _Parent task code_ | _char(100)_ | _ft_tsk_code_ |  |  |  | _-_ |
+| _`ftTskName`_ | _Parent task name_ | _char(255)_ | _ft_tsk_name_ |  |  |  | _-_ |
+| `ftTskCode` | Code | char(100) | ft_tsk_code | yes* | yes |  | - |
+| `ftTskName` | Name | char(255) | ft_tsk_name | yes | yes |  | - |
+| `ftTskDescription` | Description | text(100000) | ft_tsk_description |  | yes |  | - |
+
+### Field details
+
+* `ftTskParentId`: in lists
+* `ftTskCode`: in lists
+* `ftTskName`: in lists
+* `ftTskDescription`: in lists
+
+### Form areas
+
+* `FtTask-1` Identification: `ftTskCode`, `ftTskName`, `ftTskParentId`, `ftTskCode`, `ftTskName`
+* `FtTask-2` Details: `ftTskDescription`
 
 `FtTaskUser` (Task assignment) business object definition
 ---------------------------------------------------------
@@ -856,6 +2053,10 @@ _No description._
 _No description._
 
 **Physical table**: `ft_task_user`
+
+* **Functional key**: `ftTsuTskId`, `ftTsuUsrId`, `ftTsuStartDate`
+* **Plural label**: Task assignments
+* **Icon**: `fas/user-clock`
 
 ### Relationships
 
@@ -865,16 +2066,29 @@ _No description._
 
 ### Fields
 
-| Name                                                         | Type                                     | Column                         | Required | Updatable | Personal | Description                                                                      |
-|--------------------------------------------------------------|------------------------------------------|--------------------------------|----------|-----------|----------|----------------------------------------------------------------------------------|
-| **`ftTsuTskId`** link to **`FtTask`**                        | id                                       | ft_tsu_tsk_id                  | yes*     | yes       |          | -                                                                                |
-| **`ftTsuUsrId`** link to **`FtCustomUser`**                  | id                                       | ft_tsu_usr_id                  | yes*     | yes       |          | -                                                                                |
-| _`ftTskCode`_                                                | _char(100)_                              | _ft_tsk_code_                  |          |           |          | _-_                                                                              |
-| _`ftTskName`_                                                | _char(255)_                              | _ft_tsk_name_                  |          |           |          | _-_                                                                              |
-| _`usr_login`_                                                | _regexp(100)_                            | _usr_login_                    |          |           | yes      | _Login_                                                                          |
-| `ftTsuStartDate`                                             | date                                     | ft_tsu_start_date              | yes*     | yes       |          | -                                                                                |
-| `ftTsuEndDate`                                               | date                                     | ft_tsu_end_date                |          | yes       |          | -                                                                                |
-| `ftTsuWorkload`                                              | float(7, 2)                              | ft_tsu_workload                |          | yes       |          | -                                                                                |
+| Name | Label | Type | Column | Required | Updatable | Personal | Description |
+|---|---|---|---|---|---|---|---|
+| **`ftTsuTskId`** link to **`FtTask`** | Task | id | ft_tsu_tsk_id | yes* | yes |  | - |
+| **`ftTsuUsrId`** link to **`FtCustomUser`** | User | id | ft_tsu_usr_id | yes* | yes |  | - |
+| _`ftTskCode`_ | _Task Code_ | _char(100)_ | _ft_tsk_code_ |  |  |  | _-_ |
+| _`ftTskName`_ | _Task Name_ | _char(255)_ | _ft_tsk_name_ |  |  |  | _-_ |
+| _`usr_login`_ | _User Login_ | _regexp(100)_ | _usr_login_ |  |  | yes | _Login_ |
+| `ftTsuStartDate` | Start date | date | ft_tsu_start_date | yes* | yes |  | - |
+| `ftTsuEndDate` | End date | date | ft_tsu_end_date |  | yes |  | - |
+| `ftTsuWorkload` | Planned workload | float(7, 2) | ft_tsu_workload |  | yes |  | - |
+
+### Field details
+
+* `ftTsuTskId`: in lists
+* `ftTsuUsrId`: in lists
+* `ftTsuStartDate`: in lists
+* `ftTsuEndDate`: in lists
+* `ftTsuWorkload`: in lists
+
+### Form areas
+
+* `FtTaskUser-1` Assignment: `ftTsuTskId`, `ftTskCode`, `ftTskName`, `ftTsuUsrId`, `usr_login`
+* `FtTaskUser-2` Period: `ftTsuStartDate`, `ftTsuEndDate`, `ftTsuWorkload`
 
 `FtTaskUserFtTaskUserTimesheet` (Task assignment timesheet) business object definition
 --------------------------------------------------------------------------------------
@@ -883,32 +2097,44 @@ Timesheet of FtTaskUserFtTaskUserTimesheet
 
 **Physical table**: `ft_task_user_fttaskusertimeshe`
 
+* **Functional key**: `tsh_parent_id`, `tsh_year`, `tsh_month`
+* **Plural label**: Task assignment timesheets
+
 ### Relationships
 
 * Belongs to **FtTaskUser** via `tsh_parent_id` (required) — on parent delete: cascade
 
 ### Fields
 
-| Name                                                         | Type                                     | Column                         | Required | Updatable | Personal | Description                                                                      |
-|--------------------------------------------------------------|------------------------------------------|--------------------------------|----------|-----------|----------|----------------------------------------------------------------------------------|
-| **`tsh_parent_id`** link to **`FtTaskUser`**                 | id                                       | tsh_parent_id                  | yes*     | yes       |          | Assign reference                                                                 |
-| _`ftTsuTskId`_                                               | _id_                                     | _ft_tsu_tsk_id_                |          |           |          | _-_                                                                              |
-| _`ftTskCode`_                                                | _char(100)_                              | _ft_tsk_code_                  |          |           |          | _-_                                                                              |
-| _`ftTsuUsrId`_                                               | _id_                                     | _ft_tsu_usr_id_                |          |           |          | _-_                                                                              |
-| _`usr_login`_                                                | _regexp(100)_                            | _usr_login_                    |          |           | yes      | _Login_                                                                          |
-| _`ftTsuStartDate`_                                           | _date_                                   | _ft_tsu_start_date_            |          |           |          | _-_                                                                              |
-| `tsh_year`                                                   | char(4)                                  | tsh_year                       | yes*     | yes       |          | Year                                                                             |
-| `tsh_month`                                                  | char(2)                                  | tsh_month                      | yes*     | yes       |          | Month                                                                            |
-| `ftTshStatus`                                                | enum(10) using FT_TSH_STATUS list        | ft_tsh_status                  | yes      | yes       |          | -                                                                                |
-| `tsh_input1`                                                 | char(255)                                | tsh_input1                     |          | yes       |          | -                                                                                |
-| `tsh_total1`                                                 | float(11, 2)                             | tsh_total1                     |          | yes       |          | -                                                                                |
+| Name | Label | Type | Column | Required | Updatable | Personal | Description |
+|---|---|---|---|---|---|---|---|
+| **`tsh_parent_id`** link to **`FtTaskUser`** | Parent | id | tsh_parent_id | yes* | yes |  | Assign reference |
+| _`ftTsuTskId`_ | _Parent Task_ | _id_ | _ft_tsu_tsk_id_ |  |  |  | _-_ |
+| _`ftTskCode`_ | _Parent Task Code_ | _char(100)_ | _ft_tsk_code_ |  |  |  | _-_ |
+| _`ftTsuUsrId`_ | _Parent User_ | _id_ | _ft_tsu_usr_id_ |  |  |  | _-_ |
+| _`usr_login`_ | _Parent User Login_ | _regexp(100)_ | _usr_login_ |  |  | yes | _Login_ |
+| _`ftTsuStartDate`_ | _Parent Start date_ | _date_ | _ft_tsu_start_date_ |  |  |  | _-_ |
+| `tsh_year` | Year | char(4) | tsh_year | yes* | yes |  | Year |
+| `tsh_month` | Month | char(2) | tsh_month | yes* | yes |  | Month |
+| `ftTshStatus` | Status | enum(10) using FT_TSH_STATUS list | ft_tsh_status | yes | yes |  | - |
+| `tsh_input1` | Input1 | char(255) | tsh_input1 |  | yes |  | - |
+| `tsh_total1` | Total1 | float(11, 2) | tsh_total1 |  | yes |  | - |
+
+### Field details
+
+* `tsh_parent_id`: in lists
+* `tsh_year`: in lists
+* `tsh_month`: in lists
+* `ftTshStatus`: default `DRAFT`, rendering `SB`, in lists
+* `tsh_input1`: hidden
+* `tsh_total1`: in lists
 
 ### Enumerations
 
 * `FT_TSH_STATUS`
-    - `DRAFT` Draft
-    - `VALID` Validated
-    - `LOCKED` Locked
+    - `DRAFT` Draft _(ENU: Draft, FRA: Brouillon)_
+    - `VALID` Validated _(ENU: Validated, FRA: Validé)_
+    - `LOCKED` Locked _(ENU: Locked, FRA: Verrouillé)_
 
 ### State transitions (`ftTshStatus`)
 
@@ -917,11 +2143,20 @@ stateDiagram-v2
     state "Draft" as DRAFT
     state "Validated" as VALID
     state "Locked" as LOCKED
-    DRAFT --> VALID
-    VALID --> DRAFT
-    VALID --> LOCKED
+    [*] --> DRAFT
+    DRAFT --> VALID : Validate
+    VALID --> DRAFT : Back to draft
+    VALID --> LOCKED : Lock
     LOCKED --> [*]
 ```
+
+| From | To | Button | Groups |
+|---|---|---|---|
+| `DRAFT` Draft | `VALID` Validated | Validate | `FT_ADMIN`, `FT_READ` |
+| `VALID` Validated | `DRAFT` Draft | Back to draft | `FT_ADMIN` |
+| `VALID` Validated | `LOCKED` Locked | Lock | `FT_ADMIN` |
+
+Read-only states (the fields cannot be updated): `LOCKED` Locked
 
 `FtTgoTag` (Pillbox N/N) business object definition
 ---------------------------------------------------
@@ -930,6 +2165,8 @@ _No description._
 
 **Physical table**: `ft_tgo_tag`
 
+* **Functional key**: `ftTgotagTgoId`, `ftTgotagTagId`
+
 ### Relationships
 
 * Belongs to **FtTaggedObject** via `ftTgotagTgoId` (required) — on parent delete: cascade
@@ -937,22 +2174,35 @@ _No description._
 
 ### Fields
 
-| Name                                                         | Type                                     | Column                         | Required | Updatable | Personal | Description                                                                      |
-|--------------------------------------------------------------|------------------------------------------|--------------------------------|----------|-----------|----------|----------------------------------------------------------------------------------|
-| **`ftTgotagTgoId`** link to **`FtTaggedObject`**             | id                                       | ft_tgotag_tgo_id               | yes*     | yes       |          | -                                                                                |
-| **`ftTgotagTagId`** link to **`FtTag`**                      | id                                       | ft_tgotag_tag_id               | yes*     | yes       |          | -                                                                                |
-| _`ftTgoCode`_                                                | _char(100)_                              | _ft_tgo_code_                  |          |           |          | _-_                                                                              |
-| _`ftTagName`_                                                | _char(50)_                               | _ft_tag_name_                  |          |           |          | _-_                                                                              |
+| Name | Label | Type | Column | Required | Updatable | Personal | Description |
+|---|---|---|---|---|---|---|---|
+| **`ftTgotagTgoId`** link to **`FtTaggedObject`** | Ft tgotag tgo id | id | ft_tgotag_tgo_id | yes* | yes |  | - |
+| **`ftTgotagTagId`** link to **`FtTag`** | Ft tgotag tag id | id | ft_tgotag_tag_id | yes* | yes |  | - |
+| _`ftTgoCode`_ | _Ft tgotag tgo id Code_ | _char(100)_ | _ft_tgo_code_ |  |  |  | _-_ |
+| _`ftTagName`_ | _Ft tgotag tag id Name_ | _char(50)_ | _ft_tag_name_ |  |  |  | _-_ |
+
+### Field details
+
+* `ftTgotagTgoId`: in lists
+* `ftTgotagTagId`: in lists
+
+### Implemented hooks
+
+* `isCreateEnable` _(no Javadoc)_
 
 External objects
 ----------------
 
-* `FtTestMermaid`: _No description._
-* `FtWidgetAccordion`: _No description._
-* `FtWidgetCards`: _No description._
-* `FtWidgetCarousel`: _No description._
-* `FtWidgetCounters`: _No description._
-* `FtWidgetTimeline`: _No description._
+_Pages, widgets and services of the module; the public ones are accessible without authentication._
+
+| Name | Label | Nature | Public | Description |
+|---|---|---|---|---|
+| `FtTestMermaid` | Mermaid test | UI page or component (widget) |  | _No description._ |
+| `FtWidgetAccordion` | Widget accordion | UI page or component (widget) |  | _No description._ |
+| `FtWidgetCards` | Widget cards | UI page or component (widget) |  | _No description._ |
+| `FtWidgetCarousel` | Widget carousel | UI page or component (widget) |  | _No description._ |
+| `FtWidgetCounters` | Widget counters | UI page or component (widget) |  | _No description._ |
+| `FtWidgetTimeline` | Widget timeline | UI page or component (widget) |  | _No description._ |
 
 Shared code
 -----------

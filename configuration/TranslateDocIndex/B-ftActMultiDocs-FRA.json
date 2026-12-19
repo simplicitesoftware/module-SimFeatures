@@ -1,0 +1,9 @@
+{
+ "tsl_object": {
+  "object": "DocIndex",
+  "item": {"din_name": "B-ftActMultiDocs"}
+ },
+ "tsl_lang": "FRA",
+ "tsl_value": "B-ft act multi docs",
+ "row_module_id__mdl_name": "SimFeatures"
+}
