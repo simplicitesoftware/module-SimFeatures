@@ -1,7 +1,6 @@
 package com.simplicite.objects.SimFeatures;
 
 import java.util.List;
-import java.util.Map;
 
 import com.simplicite.util.Action;
 import com.simplicite.util.FieldStateTransition;
@@ -73,13 +72,6 @@ public class FtSecurity extends ObjectDB {
 					return "skipped: no transition of " + STATES;
 				list.remove(null);
 				return "allowed: cached transitions changed";
-			}
-			case "fieldPermissions": {
-				Map<String, ?> perms = cache.getFieldPermissions("FtSecurity", "ftSecCode");
-				if (perms == null)
-					return "skipped: no field permission of FtSecurity.ftSecCode";
-				perms.remove(NONE);
-				return "allowed: cached field permissions changed";
 			}
 			default:
 				return "unknown check: " + check;
