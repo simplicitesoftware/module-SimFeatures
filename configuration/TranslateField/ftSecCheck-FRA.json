@@ -1,0 +1,16 @@
+{
+ "tsl_object": {
+  "object": "Field",
+  "item": {"fld_name": "ftSecCheck"}
+ },
+ "tsl_lang": "FRA",
+ "tsl_value": "Contrôle",
+ "tsl_simplehelp": null,
+ "tsl_plural_value": null,
+ "tsl_short_value": null,
+ "tsl_placeholder": null,
+ "tsl_listhelp": null,
+ "tsl_tooltip": null,
+ "tsl_compliance": null,
+ "row_module_id__mdl_name": "SimFeatures"
+}

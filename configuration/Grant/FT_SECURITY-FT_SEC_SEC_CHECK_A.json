@@ -1,0 +1,8 @@
+{
+ "grt_group_id__grp_name": "FT_SECURITY",
+ "grt_function_id__fct_name": "FT_SEC_SEC_CHECK_A",
+ "grt_function_id__fct_object_id__obo_name": "FtSecurity",
+ "grt_function_id__fct_action_id__act_name": "SecCheck",
+ "grt_activ": true,
+ "row_module_id__mdl_name": "SimFeatures"
+}

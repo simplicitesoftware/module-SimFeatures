@@ -1,0 +1,10 @@
+{
+ "tsl_object": {
+  "object": "Action",
+  "item": {"act_name": "SecCheck"}
+ },
+ "tsl_lang": "ENU",
+ "tsl_value": "Run a check",
+ "tsl_simplehelp": null,
+ "row_module_id__mdl_name": "SimFeatures"
+}

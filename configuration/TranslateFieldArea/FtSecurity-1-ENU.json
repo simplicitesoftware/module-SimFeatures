@@ -1,0 +1,9 @@
+{
+ "tsl_object": {
+  "object": "ObjectFieldArea",
+  "item": {"ofa_name": "FtSecurity-1"}
+ },
+ "tsl_lang": "ENU",
+ "tsl_value": "FtSecurity-1",
+ "row_module_id__mdl_name": "SimFeatures"
+}

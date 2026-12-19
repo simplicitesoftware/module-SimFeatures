@@ -1,0 +1,17 @@
+{
+ "prm_group_id__grp_name": "FT_SECURITY",
+ "prm_object": {
+  "object": "ObjectFieldSystem",
+  "item": {
+   "obf_object_id__obo_name": "FtSecurity",
+   "obf_field_id__fld_name": "ftSecCode",
+   "obf_order": 10
+  }
+ },
+ "prm_perm": true,
+ "prm_upd": false,
+ "prm_req": false,
+ "prm_prop": null,
+ "prm_value": null,
+ "row_module_id__mdl_name": "SimFeatures"
+}

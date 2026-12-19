@@ -1,0 +1,11 @@
+{
+ "tsl_object": {
+  "object": "ObjectInternal",
+  "item": {"obo_name": "FtSecurity"}
+ },
+ "tsl_lang": "FRA",
+ "tsl_value": "Contrôle de sécurité",
+ "tsl_plural_value": "Contrôles de sécurité",
+ "tsl_help": null,
+ "row_module_id__mdl_name": "SimFeatures"
+}
