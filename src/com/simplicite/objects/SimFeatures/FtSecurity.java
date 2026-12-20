@@ -50,12 +50,14 @@ public class FtSecurity extends ObjectDB {
 			getGrant().setRespEnable(p[1], p[2], false, false);
 			return "done: " + p[2];
 		}
-		// Direct SQL on a table of the users rights, no row changed: "sql:table" with the rights of the user,
+		// Direct SQL on a table of the users rights, 
+		// no row changed (row_id: a column of all the tables): 
+		// "sql:table" with the rights of the user,
 		// "sqlsys:table" with the system grant (the strongest one a module has)
 		if (check.startsWith("sql:") || check.startsWith("sqlsys:")) {
 			String table = check.substring(check.indexOf(':') + 1);
 			Grant g = check.startsWith("sqlsys:") ? Grant.getSystemAdmin() : getGrant();
-			int n = g.update("update " + table + " set updated_dt=updated_dt where row_id=-1");
+			int n = g.update("update " + table + " set row_id=row_id where row_id=-1");
 			return n < 0 ? "refused: SQL statement not executed" : "allowed: " + n + " row";
 		}
 		switch (check) {
