@@ -11,7 +11,7 @@
 `SimFeatures` module definition
 ===============================
 
-_Generated on 2026-12-19 22:40:36 by `designer`: technical details shown, constraints and hooks documented (development mode)._
+_Generated on 2026-12-20 22:10:23 by `designer`: technical details shown, constraints and hooks documented (development mode)._
 
 Contents
 --------
@@ -238,7 +238,7 @@ Groups and rights
 
 | Group | Description | Included groups |
 |---|---|---|
-| `FT_ADMIN` |  | `NOTI_READER`, `GUIDE_USER` |
+| `FT_ADMIN` |  | `GUIDE_USER`, `NOTI_READER` |
 | `FT_READ` |  | `NOTI_READER` |
 | `FT_SECURITY` | Security checks of the platform (Playwright tests) |  |
 
@@ -723,9 +723,9 @@ stateDiagram-v2
 
 ### Implemented hooks
 
-* `confirmAction` _(no Javadoc)_
-* `getTargetObject` _(no Javadoc)_
 * `initAction` _(no Javadoc)_
+* `getTargetObject` _(no Javadoc)_
+* `confirmAction` _(no Javadoc)_
 * `askAction` _(no Javadoc)_
 
 `FtActions` (Action) business object definition
@@ -801,8 +801,8 @@ stateDiagram-v2
   Redirect hook to FtActionRedirect inherited object 
   to test the redirect feature of actions
   and bulk update/reorder on a list of objects
-* `confirmAction` _(no Javadoc)_
 * `initAction` _(no Javadoc)_
+* `confirmAction` _(no Javadoc)_
 * `askAction` _(no Javadoc)_
 
 `FtAttributes` (Attributes) business object definition
@@ -1109,33 +1109,33 @@ _No description._
 * `preValidate` _(no Javadoc)_
 * `postLoad` _(no Javadoc)_
 * `postSave` _(no Javadoc)_
-* `totpQRCode` _(no Javadoc)_
-* `anonymize` _(no Javadoc)_
+* `deletePrefs` _(no Javadoc)_
 * `resetPassword` _(no Javadoc)_
 * `createUserToken` _(no Javadoc)_
-* `deletePrefs` _(no Javadoc)_
-* `isActionEnable` _(no Javadoc)_
-* `initUpdateAll` _(no Javadoc)_
-* `isDeleteEnable` _(no Javadoc)_
-* `postValidate` _(no Javadoc)_
+* `totpQRCode` _(no Javadoc)_
+* `anonymize` _(no Javadoc)_
 * `isCopyEnable` _(no Javadoc)_
+* `isActionEnable` _(no Javadoc)_
+* `postValidate` _(no Javadoc)_
+* `isDeleteEnable` _(no Javadoc)_
+* `initUpdateAll` _(no Javadoc)_
 * `getUserKeyLabel` _(no Javadoc)_
-* `getMappedFilePath` _(no Javadoc)_
-* `initCreate` _(no Javadoc)_
-* `initUpdate` _(no Javadoc)_
-* `preDelete` _(no Javadoc)_
 * `initCopy` _(no Javadoc)_
+* `initUpdate` _(no Javadoc)_
+* `initCreate` _(no Javadoc)_
+* `preDelete` _(no Javadoc)_
 * `postCreate` _(no Javadoc)_
+* `getMappedFilePath` _(no Javadoc)_
 * `postDelete` _(no Javadoc)_
-* `canReference` _(no Javadoc)_
 * `isUpdateEnable` _(no Javadoc)_
-* `getMappedExportPath` _(no Javadoc)_
-* `preSearch` _(no Javadoc)_
-* `postSearch` _(no Javadoc)_
-* `preCreate` _(no Javadoc)_
-* `preUpdate` _(no Javadoc)_
-* `postSelect` _(no Javadoc)_
+* `canReference` _(no Javadoc)_
 * `postUpdate` _(no Javadoc)_
+* `preUpdate` _(no Javadoc)_
+* `preCreate` _(no Javadoc)_
+* `postSelect` _(no Javadoc)_
+* `postSearch` _(no Javadoc)_
+* `preSearch` _(no Javadoc)_
+* `getMappedExportPath` _(no Javadoc)_
 
 `FtGuidedObject` (Guided object) business object definition
 -----------------------------------------------------------
@@ -2152,7 +2152,7 @@ stateDiagram-v2
 
 | From | To | Button | Groups |
 |---|---|---|---|
-| `DRAFT` Draft | `VALID` Validated | Validate | `FT_ADMIN`, `FT_READ` |
+| `DRAFT` Draft | `VALID` Validated | Validate | `FT_READ`, `FT_ADMIN` |
 | `VALID` Validated | `DRAFT` Draft | Back to draft | `FT_ADMIN` |
 | `VALID` Validated | `LOCKED` Locked | Lock | `FT_ADMIN` |
 

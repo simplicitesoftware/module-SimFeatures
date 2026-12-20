@@ -4582,6 +4582,64 @@ paths:
         required: true
       tags:
       - FtAttributes
+  /rest/FtSelectObject/{row_id}:
+    get:
+      summary: Get a FtSelectObject business object record
+      security:
+      - bearerAuth: []
+      operationId: obj-ftselectobject-get
+      responses:
+        '200':
+          description: Success in getting a single business object record
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FtSelectObject'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+      parameters:
+      - schema:
+          type: string
+        in: path
+        name: row_id
+        description: Row ID (or empty or _ for all row IDs)
+        required: true
+      - schema:
+          type: boolean
+        in: query
+        name: _inline_documents
+        description: Inline documents?
+        required: false
+      - schema:
+          type: boolean
+        in: query
+        name: _inline_thumbnails
+        description: Inline documents' thumbnails?
+        required: false
+      - schema:
+          type: boolean
+        in: query
+        name: _inline_objects
+        description: Inline objects?
+        required: false
+      tags:
+      - FtSelectObject
   /rest/FtCustomUser:
     get:
       summary: Search FtCustomUser business object records or get contextualized metadata
@@ -4745,64 +4803,6 @@ paths:
         required: false
       tags:
       - FtCustomUser
-  /rest/FtSelectObject/{row_id}:
-    get:
-      summary: Get a FtSelectObject business object record
-      security:
-      - bearerAuth: []
-      operationId: obj-ftselectobject-get
-      responses:
-        '200':
-          description: Success in getting a single business object record
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/FtSelectObject'
-        '401':
-          description: Unauthorized
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error401'
-        '500':
-          description: Internal server error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error500'
-        '404':
-          description: Not found
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error404'
-      parameters:
-      - schema:
-          type: string
-        in: path
-        name: row_id
-        description: Row ID (or empty or _ for all row IDs)
-        required: true
-      - schema:
-          type: boolean
-        in: query
-        name: _inline_documents
-        description: Inline documents?
-        required: false
-      - schema:
-          type: boolean
-        in: query
-        name: _inline_thumbnails
-        description: Inline documents' thumbnails?
-        required: false
-      - schema:
-          type: boolean
-        in: query
-        name: _inline_objects
-        description: Inline objects?
-        required: false
-      tags:
-      - FtSelectObject
   /:
     get:
       summary: Get user session information
@@ -8438,6 +8438,66 @@ paths:
         required: true
       tags:
       - FtHistory
+  /rest/FtListOrdering:
+    get:
+      summary: Search FtListOrdering business object records or get contextualized
+        metadata
+      security:
+      - bearerAuth: []
+      operationId: obj-ftlistordering-search
+      responses:
+        '200':
+          description: Success in searching business object records (or in getting
+            contextualized business object metadata, documentation, ...)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArrayOfFtListOrdering'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+      parameters:
+      - schema:
+          type: boolean
+        in: query
+        name: _metadata
+        description: Metadata?
+        required: false
+      - schema:
+          type: boolean
+        in: query
+        name: _count
+        description: Count?
+        required: false
+      - schema:
+          type: boolean
+        in: query
+        name: _doc
+        description: Documentation?
+        required: false
+      - schema:
+          type: integer
+        in: query
+        name: ftLoOrder
+        description: Search filter for Order
+        required: false
+      - schema:
+          type: string
+        in: query
+        name: ftLoLabel
+        description: Search filter for Label
+        required: false
+      tags:
+      - FtListOrdering
   /rest/FtObjInlineParent/{row_id}:
     post:
       summary: Create a new FtObjInlineParent business object record
@@ -8633,66 +8693,6 @@ paths:
         required: true
       tags:
       - FtObjInlineParent
-  /rest/FtListOrdering:
-    get:
-      summary: Search FtListOrdering business object records or get contextualized
-        metadata
-      security:
-      - bearerAuth: []
-      operationId: obj-ftlistordering-search
-      responses:
-        '200':
-          description: Success in searching business object records (or in getting
-            contextualized business object metadata, documentation, ...)
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ArrayOfFtListOrdering'
-        '401':
-          description: Unauthorized
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error401'
-        '500':
-          description: Internal server error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error500'
-      parameters:
-      - schema:
-          type: boolean
-        in: query
-        name: _metadata
-        description: Metadata?
-        required: false
-      - schema:
-          type: boolean
-        in: query
-        name: _count
-        description: Count?
-        required: false
-      - schema:
-          type: boolean
-        in: query
-        name: _doc
-        description: Documentation?
-        required: false
-      - schema:
-          type: integer
-        in: query
-        name: ftLoOrder
-        description: Search filter for Order
-        required: false
-      - schema:
-          type: string
-        in: query
-        name: ftLoLabel
-        description: Search filter for Label
-        required: false
-      tags:
-      - FtListOrdering
   /rest/FtTaggedObject/{row_id}:
     post:
       summary: Create a new FtTaggedObject business object record
@@ -10212,18 +10212,16 @@ info:
   title: SimFeatures
   version: '0.1'
 tags:
-- name: FtPublications
-  description: Publication
-- name: FtObjInlineParent
-  description: Parent of inlined object
 - name: FtM2mChild
   description: Child (many to many)
-- name: FtObjInlineChild
-  description: Inlined object
-- name: FtTask
-  description: Task
 - name: FtReflexiveMany
   description: Reflexive item (many)
+- name: FtObjInlineChild
+  description: Inlined object
+- name: FtPublications
+  description: Publication
+- name: FtTask
+  description: Task
 - name: FtSearchReference
   description: Reference
 - name: FtStates
@@ -10232,32 +10230,32 @@ tags:
   description: Pillbox N/N
 - name: FtTaskUser
   description: Task assignment
-- name: FtSearch
-  description: Search
 - name: FtActionRedirect
   description: Action redirect
-- name: FtStatesHistoric
-  description: Ft states historic
+- name: FtSearch
+  description: Search
+- name: FtListOrdering
+  description: List ordering
+- name: FtAttributes
+  description: Attributes
+- name: FtSelectObject
+  description: Select object
+- name: FtTaggedObject
+  description: Tagged object
 - name: FtTag
   description: Tag
 - name: FtListItem
   description: Lists
-- name: FtTaggedObject
-  description: Tagged object
-- name: FtRxmLink
-  description: Associated items
-- name: FtAttributes
-  description: Attributes
 - name: FtCustomUser
   description: Custom User
-- name: FtHistory
-  description: History
 - name: FtHistoryHistoric
   description: Historic
-- name: FtSelectObject
-  description: Select object
-- name: FtListOrdering
-  description: List ordering
+- name: FtHistory
+  description: History
+- name: FtStatesHistoric
+  description: Ft states historic
+- name: FtRxmLink
+  description: Associated items
 - name: FtO2mChild
   description: Child object
 - name: FtActions
@@ -10272,5 +10270,7 @@ tags:
   description: Notification Tester
 - name: FtTaskUserFtTaskUserTimesheet
   description: Task assignment timesheet
+- name: FtObjInlineParent
+  description: Parent of inlined object
 - name: FtRelationshipM2m
   description: Relationship (many to many)
