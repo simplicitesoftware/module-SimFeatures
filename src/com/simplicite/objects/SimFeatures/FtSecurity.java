@@ -41,6 +41,15 @@ public class FtSecurity extends ObjectDB {
 
 	private String run(String check) {
 		CoreCache cache = CoreCache.getInstance();
+		// Responsibility disabled with the rights of the user: "respDisable:login:group", ignored for a group
+		// reserved to the administrators (the test reads the end date of the responsibility)
+		if (check.startsWith("respDisable:")) {
+			String[] p = check.split(":");
+			if (p.length != 3)
+				return "unknown check: " + check;
+			getGrant().setRespEnable(p[1], p[2], false, false);
+			return "done: " + p[2];
+		}
 		// Direct SQL on a table of the users rights, no row changed: "sql:table" with the rights of the user,
 		// "sqlsys:table" with the system grant (the strongest one a module has)
 		if (check.startsWith("sql:") || check.startsWith("sqlsys:")) {
